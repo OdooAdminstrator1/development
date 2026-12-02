@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dedicated application menu, loaded last so every action exists.
+         Customer Products
+         ├── Products
+         │   ├── Templates
+         │   └── Variants
+         ├── Bills of Materials
+         └── Configuration
+             └── Attributes
+    -->
+    <menuitem id="menu_customer_products_root"
+              name="Customer Products"
+              sequence="40"/>
+
+    <menuitem id="menu_customer_products_products"
+              name="Products"
+              parent="menu_customer_products_root"
+              sequence="10"/>
+
+    <menuitem id="menu_x_item_template"
+              name="Templates"
+              parent="menu_customer_products_products"
+              action="action_x_item_template"
+              sequence="10"/>
+
+    <menuitem id="menu_x_item_variant"
+              name="Variants"
+              parent="menu_customer_products_products"
+              action="action_x_item_variant"
+              sequence="20"/>
+
+    <menuitem id="menu_x_item_bom"
+              name="Bills of Materials"
+              parent="menu_customer_products_root"
+              action="action_x_item_bom"
+              sequence="20"/>
+
+    <menuitem id="menu_customer_products_config"
+              name="Configuration"
+              parent="menu_customer_products_root"
+              sequence="100"/>
+
+    <menuitem id="menu_x_item_attribute"
+              name="Attributes"
+              parent="menu_customer_products_config"
+              action="action_x_item_attribute"
+              sequence="10"/>
+</odoo>

@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_x_item_attribute_user,x_item.attribute user,model_x_item_attribute,base.group_user,1,1,1,1
+access_x_item_attribute_value_user,x_item.attribute.value user,model_x_item_attribute_value,base.group_user,1,1,1,1
+access_x_item_template_attribute_line_user,x_item.template.attribute.line user,model_x_item_template_attribute_line,base.group_user,1,1,1,1
+access_x_item_template_attribute_value_user,x_item.template.attribute.value user,model_x_item_template_attribute_value,base.group_user,1,1,1,1
+access_x_item_template_user,x_item.template user,model_x_item_template,base.group_user,1,1,1,1
+access_x_item_variant_user,x_item.variant user,model_x_item_variant,base.group_user,1,1,1,1
+access_x_item_bom_user,x_item.bom user,model_x_item_bom,base.group_user,1,1,1,1
+access_x_item_bom_line_user,x_item.bom.line user,model_x_item_bom_line,base.group_user,1,1,1,1

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Own precisions instead of 'Product Price' / 'Product Unit of Measure',
+         which are created by the `product` module this module does not depend on. -->
+    <data noupdate="1">
+        <record id="decimal_item_price" model="decimal.precision">
+            <field name="name">Item Price</field>
+            <field name="digits">2</field>
+        </record>
+        <record id="decimal_item_uom" model="decimal.precision">
+            <field name="name">Item Unit of Measure</field>
+            <field name="digits">2</field>
+        </record>
+    </data>
+</odoo>
