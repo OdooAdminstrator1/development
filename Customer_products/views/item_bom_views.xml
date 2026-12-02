@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================== -->
+    <!-- x_item.bom / x_item.bom.line (mirrors mrp.bom views)               -->
+    <!-- ================================================================== -->
+
+    <record id="x_item_bom_view_form" model="ir.ui.view">
+        <field name="name">x_item.bom.form</field>
+        <field name="model">x_item.bom</field>
+        <field name="arch" type="xml">
+            <form string="Bill of Materials">
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group name="bom_product">
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="product_uom_category_id" invisible="1"/>
+                            <field name="product_tmpl_id"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <!-- Quantity and unit of measure on one row -->
+                            <label for="product_qty" string="Quantity"/>
+                            <div class="o_row">
+                                <field name="product_qty"/>
+                                <field name="product_uom_id" options="{'no_open': True, 'no_create': True}"/>
+                            </div>
+                        </group>
+                        <group name="bom_type">
+                            <field name="code"/>
+                            <field name="type" widget="radio"/>
+                            <p colspan="2" class="oe_grey oe_edit_only" invisible="type != 'phantom'">
+                                A BoM of type Kit is not manufactured: it is used to
+                                decompose the item into its components.
+                            </p>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Components" name="components">
+                            <field name="bom_line_ids" widget="one2many">
+                                <tree string="Components" editable="bottom">
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="product_tmpl_id" column_invisible="True"/>
+                                    <field name="product_qty"/>
+                                    <field name="product_uom_category_id" column_invisible="True"/>
+                                    <field name="parent_product_tmpl_id" column_invisible="True"/>
+                                    <field name="product_uom_id" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="possible_bom_product_template_attribute_value_ids" column_invisible="True"/>
+                                    <field name="bom_product_template_attribute_value_ids"
+                                           optional="hide" widget="many2many_tags"
+                                           options="{'no_create': True}"
+                                           column_invisible="parent.product_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="x_item_bom_view_tree" model="ir.ui.view">
+        <field name="name">x_item.bom.tree</field>
+        <field name="model">x_item.bom</field>
+        <field name="arch" type="xml">
+            <tree string="Bills of Materials" sample="1">
+                <field name="active" column_invisible="True"/>
+                <field name="sequence" widget="handle"/>
+                <field name="product_tmpl_id"/>
+                <field name="code" optional="show"/>
+                <field name="type"/>
+                <field name="product_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="product_qty" optional="hide"/>
+                <field name="product_uom_id" optional="hide" string="Unit of Measure"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="x_item_bom_view_search" model="ir.ui.view">
+        <field name="name">x_item.bom.search</field>
+        <field name="model">x_item.bom</field>
+        <field name="arch" type="xml">
+            <search string="Search Bill of Materials">
+                <field name="code" string="Bill of Materials"
+                       filter_domain="['|', ('code', 'ilike', self), ('product_tmpl_id', 'ilike', self)]"/>
+                <field name="product_tmpl_id" string="Item"/>
+                <field name="product_id" string="Item Variant"/>
+                <field name="bom_line_ids" string="Component"/>
+                <filter string="Manufacturing" name="normal" domain="[('type', '=', 'normal')]"/>
+                <filter string="Kit" name="phantom" domain="[('type', '=', 'phantom')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By...">
+                    <filter string="Item" name="groupby_product" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter string="BoM Type" name="groupby_type" context="{'group_by': 'type'}"/>
+                    <filter string="Unit of Measure" name="groupby_uom" context="{'group_by': 'product_uom_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_x_item_bom" model="ir.actions.act_window">
+        <field name="name">Bills of Materials</field>
+        <field name="res_model">x_item.bom</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="x_item_bom_view_search"/>
+        <field name="context">{'default_company_id': allowed_company_ids[0]}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No bill of materials found. Let's create one!
+            </p><p>
+                Bills of materials list the components (item variants) and
+                quantities required to make an item, or to sell it as a kit.
+            </p>
+        </field>
+    </record>
+
+    <record id="x_item_bom_line_view_form" model="ir.ui.view">
+        <field name="name">x_item.bom.line.form</field>
+        <field name="model">x_item.bom.line</field>
+        <field name="arch" type="xml">
+            <form string="Bill of Materials Line" create="0">
+                <sheet>
+                    <group>
+                        <group string="Component">
+                            <field name="company_id" invisible="1"/>
+                            <field name="bom_id" readonly="1"/>
+                            <field name="product_id"/>
+                            <field name="parent_product_tmpl_id" invisible="1"/>
+                            <label for="product_qty" string="Quantity"/>
+                            <div class="o_row">
+                                <field name="product_qty"/>
+                                <field name="product_uom_category_id" invisible="1"/>
+                                <field name="product_uom_id" options="{'no_open': True, 'no_create': True}"/>
+                            </div>
+                            <field name="possible_bom_product_template_attribute_value_ids" invisible="1"/>
+                            <field name="bom_product_template_attribute_value_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="sequence" groups="base.group_no_one"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>
