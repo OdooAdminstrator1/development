@@ -400,26 +400,43 @@ class ItemTemplate(models.Model):
         self._create_variant_ids()
         return True
 
+    # Smart button actions are built in Python rather than read from XML IDs,
+    # so they keep working whatever technical name (folder name) the module is
+    # installed under. Each model has a single list/form/search view, which
+    # the client picks by default.
+
     def action_open_variants(self):
         self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id('Customer_products.action_x_item_variant')
-        action['domain'] = [('template_id', '=', self.id)]
-        action['context'] = {'default_template_id': self.id, 'create': False}
-        return action
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Variants"),
+            'res_model': 'x_item.variant',
+            'view_mode': 'tree,form',
+            'domain': [('template_id', '=', self.id)],
+            'context': {'default_template_id': self.id, 'create': False},
+        }
 
     def action_view_bom(self):
         self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id('Customer_products.action_x_item_bom')
-        action['domain'] = [('product_tmpl_id', '=', self.id)]
-        action['context'] = {
-            'default_product_tmpl_id': self.id,
-            'default_company_id': self.company_id.id or self.env.company.id,
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Bills of Materials"),
+            'res_model': 'x_item.bom',
+            'view_mode': 'tree,form',
+            'domain': [('product_tmpl_id', '=', self.id)],
+            'context': {
+                'default_product_tmpl_id': self.id,
+                'default_company_id': self.company_id.id or self.env.company.id,
+            },
         }
-        return action
 
     def action_used_in_bom(self):
         self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id('Customer_products.action_x_item_bom')
-        action['domain'] = [('bom_line_ids.product_tmpl_id', '=', self.id)]
-        action['context'] = {'create': False}
-        return action
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Used In"),
+            'res_model': 'x_item.bom',
+            'view_mode': 'tree,form',
+            'domain': [('bom_line_ids.product_tmpl_id', '=', self.id)],
+            'context': {'create': False},
+        }

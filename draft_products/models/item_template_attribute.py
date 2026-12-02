@@ -197,17 +197,17 @@ class ItemTemplateAttributeLine(models.Model):
         self.template_id.exists()._create_variant_ids()
 
     def action_open_attribute_values(self):
-        """'Configure' button: edit the extra price of each value of the line."""
+        """'Configure' button: edit the extra price of each value of the line.
+
+        No explicit view references: the model has a single list/form/search
+        view, picked by default, so the action does not depend on the module
+        technical name."""
         return {
             'type': 'ir.actions.act_window',
             'name': _("Item Variant Values"),
             'res_model': 'x_item.template.attribute.value',
             'view_mode': 'tree,form',
             'domain': [('id', 'in', self.template_value_ids.ids)],
-            'views': [
-                (self.env.ref('Customer_products.x_item_template_attribute_value_view_tree').id, 'list'),
-                (self.env.ref('Customer_products.x_item_template_attribute_value_view_form').id, 'form'),
-            ],
             'context': {'search_default_active': 1},
         }
 

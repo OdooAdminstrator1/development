@@ -376,22 +376,32 @@ class ItemVariant(models.Model):
 
     def action_view_bom(self):
         """BoMs of this variant: variant-specific ones + template-wide ones."""
+        # Built in Python (no XML ID lookup) so it does not depend on the
+        # module technical name.
         self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id('Customer_products.action_x_item_bom')
-        action['domain'] = [
-            '|', ('product_id', '=', self.id),
-            '&', ('product_id', '=', False), ('product_tmpl_id', '=', self.template_id.id),
-        ]
-        action['context'] = {
-            'default_product_tmpl_id': self.template_id.id,
-            'default_product_id': self.id,
-            'default_company_id': self.company_id.id or self.env.company.id,
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Bills of Materials"),
+            'res_model': 'x_item.bom',
+            'view_mode': 'tree,form',
+            'domain': [
+                '|', ('product_id', '=', self.id),
+                '&', ('product_id', '=', False), ('product_tmpl_id', '=', self.template_id.id),
+            ],
+            'context': {
+                'default_product_tmpl_id': self.template_id.id,
+                'default_product_id': self.id,
+                'default_company_id': self.company_id.id or self.env.company.id,
+            },
         }
-        return action
 
     def action_used_in_bom(self):
         self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id('Customer_products.action_x_item_bom')
-        action['domain'] = [('bom_line_ids.product_id', '=', self.id)]
-        action['context'] = {'create': False}
-        return action
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Used In"),
+            'res_model': 'x_item.bom',
+            'view_mode': 'tree,form',
+            'domain': [('bom_line_ids.product_id', '=', self.id)],
+            'context': {'create': False},
+        }
