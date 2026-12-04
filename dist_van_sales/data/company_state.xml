@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR-SET-05 race fix: one coordination row per existing company, on install and on every upgrade
+     (idempotent). New companies get theirs in res.company.create. -->
+<odoo>
+    <function model="dist.company.state" name="_dist_ensure_all"/>
+</odoo>

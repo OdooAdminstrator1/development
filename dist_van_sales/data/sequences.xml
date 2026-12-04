@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part 03 sequences (L-SEQ-*), noupdate per §7.4. The PI/COL prefixes per distributor are
+     composed in Python by Step 4; the counter is shared by all distributors. -->
+<odoo noupdate="1">
+    <record id="seq_dist_retailer" model="ir.sequence">
+        <field name="name">Distribution Retailer</field>
+        <field name="code">dist.retailer</field>
+        <field name="prefix">RT-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_dist_distributor" model="ir.sequence">
+        <field name="name">Distribution Distributor</field>
+        <field name="code">dist.distributor</field>
+        <field name="prefix">D-</field>
+        <field name="padding">3</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_dist_pre_invoice" model="ir.sequence">
+        <field name="name">Distribution Pre-invoice</field>
+        <field name="code">dist.pre.invoice</field>
+        <field name="padding">5</field>
+        <field name="use_date_range" eval="True"/>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_dist_collection" model="ir.sequence">
+        <field name="name">Distribution Collection</field>
+        <field name="code">dist.collection</field>
+        <field name="padding">5</field>
+        <field name="use_date_range" eval="True"/>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

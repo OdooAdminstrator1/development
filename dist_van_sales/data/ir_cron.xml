@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scheduled actions: FR-NTF-04 / FR-BD-08 (Step 8); M-20 login-attempt purge (DEC-113). -->
+<odoo noupdate="1">
+    <record id="ir_cron_dist_unsynced_devices" model="ir.cron">
+        <field name="name">Distribution: unsynced device activities</field>
+        <field name="model_id" ref="model_dist_distributor_day"/>
+        <field name="state">code</field>
+        <field name="code">model._dist_cron_unsynced_devices()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="ir_cron_dist_login_attempt_purge" model="ir.cron">
+        <field name="name">Distribution: purge API login attempts</field>
+        <field name="model_id" ref="model_dist_login_attempt"/>
+        <field name="state">code</field>
+        <field name="code">model._dist_purge()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="ir_cron_dist_overdue_bd" model="ir.cron">
+        <field name="name">Distribution: overdue Business Day activities</field>
+        <field name="model_id" ref="model_dist_business_day"/>
+        <field name="state">code</field>
+        <field name="code">model._dist_cron_overdue_activities()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

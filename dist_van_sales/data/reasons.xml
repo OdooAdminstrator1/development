@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part 07 §7.4 / FR-RSN-02 / FLD-03: system cash reason "Retailer credit" (noupdate). -->
+<odoo noupdate="1">
+    <record id="reason_retailer_credit" model="dist.cash.reason">
+        <field name="name">Retailer credit</field>
+        <field name="code">RETAILER_CREDIT</field>
+        <field name="is_system" eval="True"/>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

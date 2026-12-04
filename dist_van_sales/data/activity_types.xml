@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part 07 §7.4 activity type "Distribution" (FR-NTF-01; used from Step 2 on). -->
+<odoo noupdate="1">
+    <record id="mail_act_distribution" model="mail.activity.type">
+        <field name="name">Distribution</field>
+        <field name="icon">fa-truck</field>
+        <field name="delay_count">0</field>
+        <field name="keep_done" eval="True"/>
+    </record>
+    <!-- FR-CSH-05 (Step 5): the cash discrepancy activity maintained by the day recompute and SE-19. -->
+    <record id="mail_act_dist_cash_difference" model="mail.activity.type">
+        <field name="name">Cash difference to review</field>
+        <field name="icon">fa-money</field>
+        <field name="res_model">dist.distributor.day</field>
+        <field name="delay_count">0</field>
+    </record>
+    <!-- FR-NTF-03 (Step 7 data): unsynced device; done activities are kept so the alert is not repeated in the same
+         distributor-day. -->
+    <record id="mail_act_dist_unsynced_device" model="mail.activity.type">
+        <field name="name">Unsynced device</field>
+        <field name="icon">fa-mobile</field>
+        <field name="res_model">dist.distributor.day</field>
+        <field name="delay_count">0</field>
+        <field name="keep_done" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Q-S5-11 (Step 5): on every install/upgrade, re-derive the state of Closing/Pending/Cleared
+     distributor-days from stored facts (SDD-04). No accounting, payment or activity effect. -->
+<odoo>
+    <function model="dist.distributor.day" name="_dist_upgrade_recompute"/>
+    <!-- DEC-112: opaque debt reference for pre-invoices created before 17.0.1.11.0 -->
+    <function model="dist.pre.invoice" name="_dist_init_debt_refs"/>
+    <!-- M-20 / SE-21 (DEC-113): the system-only HMAC secret of the login throttle, created once, never changed -->
+    <function model="dist.login.attempt" name="_dist_init_secret"/>
+    <!-- FR-NTF-05 (DEC-116, D-26): the "Distribution" type (noupdate data) keeps done activities, so a completed
+         activity still counts for de-duplication -->
+    <function model="mail.activity.type" name="write" eval="[[ref('dist_van_sales.mail_act_distribution')], {'keep_done': True}]"/>
+</odoo>

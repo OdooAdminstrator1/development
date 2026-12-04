@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part 07 §7.3 system parameters (L-PARAM-*); noupdate per §7.4. -->
+<odoo noupdate="1">
+    <record id="param_map_tile_url" model="ir.config_parameter">
+        <field name="key">dist_van_sales.map_tile_url</field>
+        <field name="value">https://tile.openstreetmap.org/{z}/{x}/{y}.png</field>
+    </record>
+    <record id="param_api_page_size" model="ir.config_parameter">
+        <field name="key">dist_van_sales.api_page_size</field>
+        <field name="value">500</field>
+    </record>
+    <record id="param_api_min_app_version" model="ir.config_parameter">
+        <field name="key">dist_van_sales.api_min_app_version</field>
+        <field name="value">1.0.0</field>
+    </record>
+</odoo>
