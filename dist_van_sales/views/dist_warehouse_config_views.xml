@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M-11 views (FR-SET-02/03, L-VIEW-18). -->
+<odoo>
+    <record id="view_dist_warehouse_config_tree" model="ir.ui.view">
+        <field name="name">dist.warehouse.config.tree</field>
+        <field name="model">dist.warehouse.config</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="warehouse_id"/>
+                <field name="vehicles_view_location_id"/>
+                <field name="delivery_location_id"/>
+                <field name="delivery_picking_type_id"/>
+                <field name="delivery_route_id"/>
+                <field name="is_initialized"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_dist_warehouse_config_form" model="ir.ui.view">
+        <field name="name">dist.warehouse.config.form</field>
+        <field name="model">dist.warehouse.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_initialize" type="object" string="Initialize" class="btn-primary"
+                            groups="dist_van_sales.group_dist_admin" invisible="is_initialized or coherence_issues or not active or not id"
+                            help="Create the missing Vehicles location, Delivery location, Distribution Delivery operation type and route."/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not coherence_issues">
+                    <strong>Configuration problems</strong>
+                    <field name="coherence_issues" nolabel="1" readonly="1"/>
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="warehouse_id" readonly="is_initialized"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                            <field name="is_initialized"/>
+                        </group>
+                        <group>
+                            <field name="vehicles_view_location_id"/>
+                            <field name="delivery_location_id"/>
+                            <field name="delivery_picking_type_id"/>
+                            <field name="delivery_route_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dist_warehouse_config_search" model="ir.ui.view">
+        <field name="name">dist.warehouse.config.search</field>
+        <field name="model">dist.warehouse.config</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="warehouse_id"/>
+                <filter name="not_initialized" string="Not initialized"
+                        domain="['|', '|', '|', ('vehicles_view_location_id', '=', False), ('delivery_location_id', '=', False), ('delivery_picking_type_id', '=', False), ('delivery_route_id', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dist_warehouse_config" model="ir.actions.act_window">
+        <field name="name">Warehouse Configuration</field>
+        <field name="res_model">dist.warehouse.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configure a distributing warehouse</p>
+            <p>Create one configuration per warehouse that loads vehicles, then press "Initialize".</p>
+        </field>
+    </record>
+</odoo>

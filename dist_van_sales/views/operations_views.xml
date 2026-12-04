@@ -1,0 +1,681 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 3 foundation views: Business Day (M-12), distributor-day (M-13/M-14), W-01 top-up,
+     distribution links on transfers and scraps, scrap reasons (DEC-106). -->
+<odoo>
+    <!-- NFR-USE-01: standard widgets only (statusbar, badges, smart buttons, chatter). -->
+    <!-- Business Day -->
+    <record id="view_dist_business_day_tree" model="ir.ui.view">
+        <field name="name">dist.business.day.tree</field>
+        <field name="model">dist.business.day</field>
+        <field name="arch" type="xml">
+            <tree create="false" decoration-danger="is_overdue">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'"/>
+                <field name="open_days"/>
+                <field name="is_overdue" column_invisible="True"/>
+                <field name="opened_by_id"/>
+                <field name="distributor_day_count"/>
+                <field name="day_state_summary" string="Days per state"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_business_day_form" model="ir.ui.view">
+        <field name="name">dist.business.day.form</field>
+        <field name="model">dist.business.day</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_distributor_days" type="object" class="oe_stat_button" icon="fa-truck">
+                            <field name="distributor_day_count" widget="statinfo" string="Distributor-days"/>
+                        </button>
+                        <button name="action_open_pre_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o" string="Pre-invoices"/>
+                        <button name="action_open_collections" type="object" class="oe_stat_button" icon="fa-hand-o-right" string="Collections"/>
+                        <button name="action_open_transfers" type="object" class="oe_stat_button" icon="fa-exchange" string="Transfers"/>
+                    </div>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-warning" invisible="not is_overdue"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="open_days"/>
+                            <field name="is_overdue" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="opened_by_id"/>
+                            <field name="opened_on"/>
+                            <field name="closed_by_id" invisible="not closed_by_id"/>
+                            <field name="closed_on" invisible="not closed_on"/>
+                        </group>
+                    </group>
+                    <field name="distributor_day_ids" readonly="1">
+                        <tree><field name="name"/><field name="distributor_id"/><field name="vehicle_id"/><field name="warehouse_id"/><field name="state" widget="badge"/></tree>
+                    </field>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_dist_business_day_search" model="ir.ui.view">
+        <field name="name">dist.business.day.search</field>
+        <field name="model">dist.business.day</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <group expand="0" string="Group by">
+                    <filter name="by_state" string="State" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_business_day" model="ir.actions.act_window">
+        <field name="name">Business Days</field>
+        <field name="res_model">dist.business.day</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+    <record id="action_dist_open_today" model="ir.actions.server">
+        <field name="name">Open Today's Business Day</field>
+        <field name="model_id" ref="model_dist_business_day"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_today()</field>
+        <field name="groups_id" eval="[(4, ref('group_dist_supervisor'))]"/>
+    </record>
+
+    <!-- Distributor-day -->
+    <record id="view_dist_distributor_day_tree" model="ir.ui.view">
+        <field name="name">dist.distributor.day.tree</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="arch" type="xml">
+            <tree decoration-warning="state == 'pending'">
+                <field name="name"/>
+                <field name="business_day_id"/>
+                <field name="distributor_id"/>
+                <field name="vehicle_id"/>
+                <field name="warehouse_id"/>
+                <field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-success="state == 'posted'"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_expected" sum="Total" optional="show"/>
+                <field name="amount_handed" sum="Total" optional="show"/>
+                <field name="amount_unexplained" sum="Total" optional="show"/>
+                <field name="stock_done" optional="show"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_distributor_day_search" model="ir.ui.view">
+        <field name="name">dist.distributor.day.search</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="business_day_id"/><field name="distributor_id"/><field name="vehicle_id"/>
+                <field name="warehouse_id"/>
+                <filter name="bd_open" string="Business Day open" domain="[('business_day_id.state', '=', 'open')]"/>
+                <separator/>
+                <filter name="state_open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="state_closing" string="Closing" domain="[('state', '=', 'closing')]"/>
+                <filter name="pending" string="Pending" domain="[('state', '=', 'pending')]"/>
+                <filter name="state_cleared" string="Cleared" domain="[('state', '=', 'cleared')]"/>
+                <filter name="state_posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="by_bd" string="Business Day" context="{'group_by': 'business_day_id'}"/>
+                    <filter name="by_wh" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="by_state" string="State" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!-- FR-DDY-10 / FR-UI-01 / FR-UI-03 / FR-UI-04: header buttons per state and group, stock and cash sections,
+         pre-invoices and collections; currency on money fields, chatter -->
+    <record id="view_dist_distributor_day_form" model="ir.ui.view">
+        <field name="name">dist.distributor.day.form</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_topup" type="object" string="Top-up" class="btn-primary"
+                            groups="dist_van_sales.group_dist_keeper" invisible="not id or state != 'open'"/>
+                    <button name="action_count_van" type="object" string="Count van"
+                            groups="dist_van_sales.group_dist_keeper" invisible="not id or state == 'posted'"/>
+                    <button name="action_apply_van_count" type="object" string="Apply van count"
+                            groups="dist_van_sales.group_dist_keeper" invisible="not id or state == 'posted'"/>
+                    <button name="action_return_to_wh" type="object" string="Return to warehouse"
+                            groups="dist_van_sales.group_dist_keeper" invisible="not id or state not in ('closing', 'pending')"/>
+                    <button name="action_report_damaged" type="object" string="Report damaged/lost"
+                            groups="dist_van_sales.group_dist_keeper,dist_van_sales.group_dist_supervisor"
+                            invisible="not id or state not in ('closing', 'pending')"/>
+                    <button name="action_start_closing" type="object" string="Start closing" class="btn-primary"
+                            groups="dist_van_sales.group_dist_keeper,dist_van_sales.group_dist_supervisor"
+                            invisible="not id or state != 'open'" context="{'dist_ask_start_closing': True}"/>
+                    <button name="action_reopen_stock" type="object" string="Reopen stock"
+                            groups="dist_van_sales.group_dist_keeper"
+                            invisible="not id or not stock_done or state not in ('closing', 'pending', 'cleared')"/>
+                    <button name="action_stock_done" type="object" string="Stock done" class="btn-primary"
+                            groups="dist_van_sales.group_dist_keeper"
+                            invisible="not id or stock_done or state not in ('closing', 'pending')"/>
+                    <button name="action_register_handover" type="object" string="Register cash handover" class="btn-primary"
+                            groups="dist_van_sales.group_dist_cashier,dist_van_sales.group_dist_accountant"
+                            invisible="not id or handover_payment_id or state not in ('closing', 'pending')"/>
+                    <button name="action_register_collections" type="object" string="Register later collections"
+                            groups="dist_van_sales.group_dist_cashier,dist_van_sales.group_dist_accountant"
+                            invisible="not id or state in ('open', 'posted')"/>
+                    <button name="action_approve_cash" type="object" string="Approve cash difference" class="btn-primary"
+                            groups="dist_van_sales.group_dist_supervisor" invisible="not id or state != 'pending'"/>
+                    <button name="action_discard" type="object" string="Discard" groups="dist_van_sales.group_dist_supervisor"
+                            invisible="not id or state != 'open'" confirm="Discard this empty distributor-day?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,closing,pending,cleared,posted"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="state != 'pending'">
+                    Unexplained difference: <field name="amount_unexplained" readonly="1" nolabel="1"/>
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box" invisible="not id">
+                        <button name="action_open_day_pickings" type="object" class="oe_stat_button" icon="fa-exchange" string="Pickings"/>
+                        <button name="action_open_day_pre_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o" string="Pre-invoices"/>
+                        <button name="action_open_day_collections" type="object" class="oe_stat_button" icon="fa-hand-o-right" string="Collections"/>
+                        <button name="action_open_day_payments" type="object" class="oe_stat_button" icon="fa-money" string="Payments"
+                                groups="dist_van_sales.group_dist_cashier,dist_van_sales.group_dist_accountant,dist_van_sales.group_dist_auditor"/>
+                        <field name="sale_order_id" invisible="1"/>
+                        <button name="action_open_day_sale_order" type="object" class="oe_stat_button" icon="fa-shopping-cart"
+                                string="Day SO" invisible="not sale_order_id"/>
+                        <button name="action_open_day_sync_log" type="object" class="oe_stat_button" icon="fa-refresh" string="Sync log"
+                                groups="dist_van_sales.group_dist_supervisor,dist_van_sales.group_dist_keeper,dist_van_sales.group_dist_auditor"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="business_day_id" readonly="id" options="{'no_create': True}"
+                                   domain="[('state', '=', 'open')]"/>
+                            <field name="distributor_id" readonly="id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_id"/>
+                            <field name="warehouse_id"/>
+                            <field name="vehicle_location_id"/>
+                            <field name="stock_done"/>
+                            <field name="stock_done_by_id" invisible="not stock_done"/>
+                            <field name="stock_done_on" invisible="not stock_done"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Stock" name="stock">
+                            <field name="line_ids">
+                                <tree><field name="product_id"/><field name="opening_qty"/><field name="kept_qty"/><field name="uom_id"/></tree>
+                            </field>
+                            <field name="picking_ids" readonly="1">
+                                <tree><field name="name"/><field name="dist_transfer_kind"/><field name="state" widget="badge"/></tree>
+                            </field>
+                            <field name="scrap_ids" readonly="1">
+                                <tree><field name="name"/><field name="product_id"/><field name="scrap_qty"/><field name="state"/></tree>
+                            </field>
+                        </page>
+                        <page string="Cash" name="cash">
+                            <group>
+                                <group>
+                                    <field name="amount_expected"/>
+                                    <field name="amount_paid_at_sale"/>
+                                    <field name="amount_retailer_credit"/>
+                                    <field name="amount_handed"/>
+                                    <field name="amount_unexplained"/>
+                                    <field name="cash_confirmed"/>
+                                    <field name="cash_ok"/>
+                                </group>
+                                <group>
+                                    <field name="handover_payment_id" groups="account.group_account_invoice,account.group_account_readonly"/>
+                                    <field name="cash_reason_id"/>
+                                    <field name="cash_reason_note"/>
+                                    <field name="cash_approved_amount" invisible="not cash_approved_on"/>
+                                    <field name="cash_approved_by_id" invisible="not cash_approved_on"/>
+                                    <field name="cash_approved_on" invisible="not cash_approved_on"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Pre-invoices" name="pre_invoices">
+                            <field name="pre_invoice_ids">
+                                <tree><field name="name"/><field name="retailer_id"/><field name="date_sale"/><field name="amount_total"/><field name="amount_due"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="True"/></tree>
+                            </field>
+                        </page>
+                        <page string="Collections" name="collections">
+                            <field name="collection_ids">
+                                <tree><field name="name"/><field name="pre_invoice_id"/><field name="amount"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="True"/></tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_dist_distributor_day_kanban" model="ir.ui.view">
+        <field name="name">dist.distributor.day.kanban</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="arch" type="xml">
+            <kanban create="false" sample="1">
+                <field name="name"/><field name="distributor_id"/><field name="vehicle_id"/><field name="state"/>
+                <field name="amount_expected"/><field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top"><strong class="o_kanban_record_title"><field name="distributor_id"/></strong>
+                                <field name="state" widget="label_selection" options="{'classes': {'pending': 'warning', 'posted': 'success'}}"/></div>
+                            <div class="text-muted"><field name="name"/> · <field name="vehicle_id"/></div>
+                            <div><field name="amount_expected" widget="monetary"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <!-- L-MENU-03: list, form and kanban; default filter Business Day open, grouped by Business Day -->
+    <record id="action_dist_distributor_day" model="ir.actions.act_window">
+        <field name="name">Distributor Days</field>
+        <field name="res_model">dist.distributor.day</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{'search_default_bd_open': 1, 'search_default_by_bd': 1}</field>
+    </record>
+
+    <!-- M-15 pre-invoices (FR-SAL-01/02/08/09): no Create, read-only, W-04 cancel -->
+    <record id="view_dist_pre_invoice_tree" model="ir.ui.view">
+        <field name="name">dist.pre.invoice.tree</field>
+        <field name="model">dist.pre.invoice</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false" decoration-muted="state == 'cancelled'">
+                <field name="name"/><field name="business_day_id"/><field name="distributor_id"/><field name="retailer_id"/>
+                <field name="region_id" optional="show"/><field name="date_sale"/><field name="amount_total" sum="Total"/>
+                <field name="amount_paid_at_sale" sum="Paid at sale" optional="show"/>
+                <field name="amount_due" sum="Due"/><field name="payment_state" widget="badge"/><field name="state" widget="badge"/>
+                <field name="price_mismatch" optional="hide"/><field name="currency_id" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_pre_invoice_form" model="ir.ui.view">
+        <field name="name">dist.pre.invoice.form</field>
+        <field name="model">dist.pre.invoice</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_open_cancel" type="object" string="Cancel" groups="dist_van_sales.group_dist_supervisor"
+                            invisible="state not in ('synced', 'registered')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="synced,registered,cancelled"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Price mismatch" bg_color="text-bg-warning" invisible="not price_mismatch"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="distributor_day_id"/><field name="distributor_id"/><field name="retailer_id"/><field name="region_id"/><field name="date_sale"/><field name="synced_on"/></group>
+                        <group><field name="amount_total"/><field name="amount_untaxed"/><field name="amount_paid_at_sale"/><field name="amount_collected"/><field name="amount_due"/><field name="payment_state"/><field name="currency_id" invisible="1"/><field name="price_mismatch" invisible="1"/></group>
+                    </group>
+                    <group invisible="state != 'cancelled'">
+                        <field name="cancel_reason_id"/><field name="cancel_note"/><field name="cancelled_by_type"/><field name="cancelled_by_id"/><field name="cancelled_on"/>
+                    </group>
+                    <group><field name="receipt_number"/><field name="latitude"/><field name="longitude"/><field name="gps_accuracy"/>
+                        <button name="action_open_in_map" type="object" string="Open in map" class="btn-link" icon="fa-map-marker"
+                                invisible="not latitude and not longitude"
+                                groups="dist_van_sales.group_dist_supervisor,dist_van_sales.group_dist_auditor"/></group>
+                    <field name="line_ids">
+                        <tree><field name="product_id"/><field name="packaging_id"/><field name="qty_entered"/><field name="qty_base"/><field name="uom_id"/><field name="price_unit_base"/><field name="price_subtotal"/><field name="currency_id" column_invisible="True"/></tree>
+                    </field>
+                    <field name="collection_ids">
+                        <tree><field name="name"/><field name="distributor_id"/><field name="amount"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="True"/></tree>
+                    </field>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <!-- FR-SAL-09: pre-invoice filters (BD, distributor, region, retailer, state, payment) -->
+    <record id="view_dist_pre_invoice_search" model="ir.ui.view">
+        <field name="name">dist.pre.invoice.search</field>
+        <field name="model">dist.pre.invoice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="business_day_id"/><field name="distributor_id"/><field name="region_id"/><field name="retailer_id"/>
+                <filter name="bd_open" string="Business Day open" domain="[('business_day_id.state', '=', 'open')]"/>
+                <separator/>
+                <filter name="synced" string="Synced" domain="[('state', '=', 'synced')]"/>
+                <filter name="registered" string="Registered" domain="[('state', '=', 'registered')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="not_paid" string="Not paid" domain="[('payment_state', '=', 'not_paid')]"/>
+                <filter name="partial" string="Partially paid" domain="[('payment_state', '=', 'partial')]"/>
+                <filter name="paid" string="Paid" domain="[('payment_state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="mismatch" string="Price mismatch" domain="[('price_mismatch', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="by_bd" string="Business Day" context="{'group_by': 'business_day_id'}"/>
+                    <filter name="by_distributor" string="Distributor" context="{'group_by': 'distributor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!-- L-MENU-04: default filter Business Day open -->
+    <record id="action_dist_pre_invoice" model="ir.actions.act_window">
+        <field name="name">Pre-invoices</field>
+        <field name="res_model">dist.pre.invoice</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_bd_open': 1}</field>
+    </record>
+
+    <!-- M-17 collections (FR-COL-01/06) -->
+    <record id="view_dist_collection_tree" model="ir.ui.view">
+        <field name="name">dist.collection.tree</field>
+        <field name="model">dist.collection</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false" decoration-muted="state == 'cancelled'">
+                <field name="name"/><field name="business_day_id"/><field name="distributor_id"/><field name="retailer_id"/>
+                <field name="pre_invoice_id"/><field name="date_collected"/><field name="amount" sum="Total"/><field name="state" widget="badge"/>
+                <field name="payment_id" optional="show" groups="account.group_account_invoice,account.group_account_readonly"/>
+                <field name="currency_id" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_collection_form" model="ir.ui.view">
+        <field name="name">dist.collection.form</field>
+        <field name="model">dist.collection</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_open_cancel" type="object" string="Cancel" groups="dist_van_sales.group_dist_supervisor"
+                            invisible="state != 'synced'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="distributor_day_id"/><field name="distributor_id"/><field name="pre_invoice_id"/><field name="retailer_id"/><field name="original_business_day_id"/></group>
+                        <group><field name="amount"/><field name="date_collected"/><field name="payment_id" groups="account.group_account_invoice,account.group_account_readonly"/><field name="currency_id" invisible="1"/></group>
+                    </group>
+                    <group invisible="state != 'cancelled'"><field name="cancel_reason_id"/><field name="cancel_note"/><field name="cancelled_by_id"/><field name="cancelled_on"/></group>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_dist_collection_search" model="ir.ui.view">
+        <field name="name">dist.collection.search</field>
+        <field name="model">dist.collection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="business_day_id"/><field name="distributor_id"/><field name="retailer_id"/><field name="pre_invoice_id"/>
+                <filter name="synced" string="Synced" domain="[('state', '=', 'synced')]"/>
+                <filter name="registered" string="Registered" domain="[('state', '=', 'registered')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="bd_open" string="Business Day open" domain="[('business_day_id.state', '=', 'open')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="by_bd" string="Business Day" context="{'group_by': 'business_day_id'}"/>
+                    <filter name="by_distributor" string="Distributor" context="{'group_by': 'distributor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!-- L-MENU-05: default filter Synced -->
+    <record id="action_dist_collection" model="ir.actions.act_window">
+        <field name="name">Collections</field>
+        <field name="res_model">dist.collection</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_synced': 1}</field>
+    </record>
+    <record id="view_dist_pre_invoice_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">dist.pre.invoice.cancel.wizard.form</field>
+        <field name="model">dist.pre.invoice.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel pre-invoice">
+                <group><field name="pre_invoice_id" force_save="1"/><field name="reason_id" options="{'no_create': True}"/><field name="note"/></group>
+                <footer><button name="action_confirm" type="object" string="Cancel pre-invoice" class="btn-primary"/><button string="Close" special="cancel"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_dist_collection_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">dist.collection.cancel.wizard.form</field>
+        <field name="model">dist.collection.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel collection">
+                <group><field name="collection_id" force_save="1"/><field name="reason_id" options="{'no_create': True}"/><field name="note"/></group>
+                <footer><button name="action_confirm" type="object" string="Cancel collection" class="btn-primary"/><button string="Close" special="cancel"/></footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- W-01 Top-up -->
+    <record id="view_dist_topup_wizard_form" model="ir.ui.view">
+        <field name="name">dist.topup.wizard.form</field>
+        <field name="model">dist.topup.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Top-up">
+                <group>
+                    <field name="vehicle_id" force_save="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="business_day_id" options="{'no_create': True}"/>
+                    <field name="allowed_template_ids" invisible="1"/>
+                    <field name="template_id" domain="[('id', 'in', allowed_template_ids)]" options="{'no_create': True}"/>
+                </group>
+                <field name="line_ids">
+                    <tree editable="bottom">
+                        <field name="product_id" options="{'no_create': True}"/>
+                        <field name="quantity"/>
+                        <field name="uom_id"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" string="Create load transfer" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- SM-02-A1 Stock done confirmation -->
+    <record id="view_dist_stock_done_wizard_form" model="ir.ui.view">
+        <field name="name">dist.stock.done.wizard.form</field>
+        <field name="model">dist.stock.done.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Stock done">
+                <field name="distributor_day_id" invisible="1"/>
+                <div class="alert alert-warning" role="alert"><field name="warning"/></div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm Stock done" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- FR-STK-01 van-specific Physical Inventory (assignment 17): the standard list without the
+         Apply / Apply All controls that cannot succeed on van stock, with "Apply van count" instead -->
+    <record id="view_stock_quant_van_count" model="ir.ui.view">
+        <field name="name">stock.quant.van.count.tree</field>
+        <field name="model">stock.quant</field>
+        <field name="inherit_id" ref="stock.view_stock_quant_tree_inventory_editable"/>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/tree" position="attributes">
+                <attribute name="js_class"></attribute>
+            </xpath>
+            <xpath expr="//header/button[@type='action']" position="replace">
+                <button name="action_dist_apply_van_count_from_list" type="object" string="Apply van count"
+                        class="btn-primary" display="always"/>
+            </xpath>
+            <xpath expr="//button[@name='action_apply_inventory']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="string">Assigned To</attribute>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="before">
+                <field name="dist_counted_by_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- FR-STK-01 apply van count (SE-06, gated) -->
+    <record id="view_dist_van_count_wizard_form" model="ir.ui.view">
+        <field name="name">dist.van.count.wizard.form</field>
+        <field name="model">dist.van.count.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Apply van count">
+                <div class="alert alert-warning" role="alert" invisible="not other_counter_ids">
+                    This confirmation includes counts entered by other users: <field name="other_counter_ids" widget="many2many_tags" readonly="1"/>
+                </div>
+                <group>
+                    <field name="vehicle_id"/>
+                    <field name="distributor_day_id" invisible="not distributor_day_id"/>
+                    <field name="applied_by_id" invisible="not applied_by_id"/>
+                    <field name="state" invisible="1"/>
+                </group>
+                <field name="line_ids">
+                    <tree decoration-warning="is_outdated">
+                        <field name="product_id"/>
+                        <field name="location_id"/>
+                        <field name="lot_id" optional="show"/>
+                        <field name="package_id" optional="hide"/>
+                        <field name="owner_id" optional="hide"/>
+                        <field name="quantity"/>
+                        <field name="counted_qty"/>
+                        <field name="counted_by_id"/>
+                        <field name="difference"/>
+                        <field name="is_outdated"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" string="Apply count" class="btn-primary" invisible="state == 'done'"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- W-02 Reassign vehicle -->
+    <record id="view_dist_vehicle_reassign_wizard_form" model="ir.ui.view">
+        <field name="name">dist.vehicle.reassign.wizard.form</field>
+        <field name="model">dist.vehicle.reassign.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reassign vehicle">
+                <group>
+                    <field name="vehicle_id" force_save="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="current_distributor_id"/>
+                    <field name="new_distributor_id" options="{'no_create': True}" placeholder="Nobody (unassign)"/>
+                    <field name="mode" widget="radio"/>
+                </group>
+                <field name="line_ids" invisible="mode != 'handover_count'">
+                    <tree editable="bottom" create="false" delete="false">
+                        <field name="quant_id" column_invisible="True" force_save="1"/>
+                        <field name="product_id" force_save="1"/>
+                        <field name="location_id" force_save="1"/>
+                        <field name="lot_id" optional="show" force_save="1"/>
+                        <field name="package_id" optional="hide" force_save="1"/>
+                        <field name="owner_id" optional="hide" force_save="1"/>
+                        <field name="quantity" force_save="1"/>
+                        <field name="counted_qty"/>
+                    </tree>
+                </field>
+                <div class="text-muted" invisible="mode != 'zero_stock'">The vehicle location must hold no stock.</div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- vehicle form: Top-up and Reassign buttons (L-VIEW-15) -->
+    <record id="view_dist_vehicle_form_topup" model="ir.ui.view">
+        <field name="name">dist.vehicle.form.topup</field>
+        <field name="model">dist.vehicle</field>
+        <field name="inherit_id" ref="view_dist_vehicle_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_topup" type="object" string="Top-up" class="btn-primary"
+                            groups="dist_van_sales.group_dist_keeper" invisible="not id or not distributor_id"/>
+                    <button name="action_open_reassign" type="object" string="Reassign"
+                            groups="dist_van_sales.group_dist_admin" invisible="not id"/>
+                    <button name="action_count_van" type="object" string="Count van"
+                            groups="dist_van_sales.group_dist_keeper" invisible="not id"/>
+                    <button name="action_apply_van_count" type="object" string="Apply van count"
+                            groups="dist_van_sales.group_dist_keeper" invisible="not id"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- transfers and scraps -->
+    <record id="view_picking_form_dist" model="ir.ui.view">
+        <field name="name">stock.picking.form.dist</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="after">
+                <field name="dist_transfer_kind" invisible="not dist_transfer_kind"/>
+                <field name="dist_distributor_day_id" invisible="not dist_distributor_day_id"/>
+                <field name="dist_business_day_id" invisible="not dist_business_day_id"/>
+            </field>
+        </field>
+    </record>
+    <record id="stock_scrap_form_view_dist" model="ir.ui.view">
+        <field name="name">stock.scrap.form.dist</field>
+        <field name="model">stock.scrap</field>
+        <field name="inherit_id" ref="stock.stock_scrap_form_view"/>
+        <field name="arch" type="xml">
+            <field name="location_id" position="after">
+                <field name="dist_is_van_scrap" invisible="1"/>
+                <field name="dist_scrap_reason_ids" widget="many2many_tags" invisible="not dist_is_van_scrap"
+                       required="dist_is_van_scrap" options="{'no_create': True}"/>
+                <field name="dist_distributor_day_id" invisible="not dist_distributor_day_id" force_save="1"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_dist_scrap_reason_tree" model="ir.ui.view">
+        <field name="name">dist.scrap.reason.tree</field>
+        <field name="model">dist.scrap.reason</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_dist_scrap_reason" model="ir.actions.act_window">
+        <field name="name">Scrap Reasons</field>
+        <field name="res_model">dist.scrap.reason</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <record id="view_dist_cash_approve_wizard_form" model="ir.ui.view">
+        <field name="name">dist.cash.approve.wizard.form</field>
+        <field name="model">dist.cash.approve.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="distributor_day_id" force_save="1"/>
+                    <field name="amount_unexplained"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="reason_id" options="{'no_create': True}"/>
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Approve" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

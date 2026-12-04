@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 8 Monitoring › Live Monitoring (FR-MON-01/02/03, L-VIEW-06): SUP, ADM, AUD. -->
+<odoo>
+    <record id="view_dist_distributor_day_kanban_monitoring" model="ir.ui.view">
+        <field name="name">dist.distributor.day.kanban.monitoring</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="arch" type="xml">
+            <kanban create="false" group_create="false" records_draggable="false">
+                <field name="currency_id"/><field name="state"/><field name="mon_stale"/><field name="mon_alert"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click {{ record.mon_alert.raw_value ? 'border border-danger' : '' }}">
+                            <div class="o_kanban_record_top">
+                                <strong><field name="distributor_id"/></strong>
+                                <field name="state" widget="badge" decoration-warning="state == 'pending'"/>
+                            </div>
+                            <div><field name="vehicle_id"/> · <field name="warehouse_id"/></div>
+                            <div>Sales: <field name="mon_sales_amount" widget="monetary"/> (<field name="mon_pre_invoice_count"/> pre-invoices)</div>
+                            <div>Cash collected: <field name="mon_cash_collected" widget="monetary"/></div>
+                            <div>Last sync: <field name="mon_last_sync_on"/> · Unsynced: <field name="mon_unsynced_count"/> · Rejected: <field name="sync_rejected_count"/></div>
+                            <div class="mt-1">
+                                <button name="action_open_van_stock" type="object" class="btn btn-link p-0">Van stock</button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="action_dist_monitoring" model="ir.actions.act_window">
+        <field name="name">Live Monitoring</field>
+        <field name="res_model">dist.distributor.day</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('business_day_id.state', '=', 'open')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <record id="action_dist_monitoring_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field><field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_dist_distributor_day_kanban_monitoring"/><field name="act_window_id" ref="action_dist_monitoring"/>
+    </record>
+    <!-- FR-MAP-01 / SDD-13: Monitoring › Map (SUP, ADM, AUD) -->
+    <record id="action_dist_map" model="ir.actions.client">
+        <field name="name">Map</field>
+        <field name="tag">dist_van_sales.map</field>
+    </record>
+</odoo>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 8 report rules (Part 10 header; Part 08 RR-06a company, RR-06b allowed warehouses, DEC-116 D-22): every
+     report row carries company_id and warehouse_id; the same scope as RR-01 (company), RR-04a (allowed warehouses for
+     scoped roles) and RR-05 / RR-05r (unscoped ADM, ACC, AUD; X-02a). -->
+<odoo>
+    <record id="rule_dist_report_daily_stock_company" model="ir.rule">
+        <field name="name">Report company dist.report.daily.stock</field>
+        <field name="model_id" ref="model_dist_report_daily_stock"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_daily_stock_scope" model="ir.rule">
+        <field name="name">Report allowed warehouses dist.report.daily.stock</field>
+        <field name="model_id" ref="model_dist_report_daily_stock"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.dist_scoped_read else [('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_van_stock_company" model="ir.rule">
+        <field name="name">Report company dist.report.van.stock</field>
+        <field name="model_id" ref="model_dist_report_van_stock"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_van_stock_scope" model="ir.rule">
+        <field name="name">Report allowed warehouses dist.report.van.stock</field>
+        <field name="model_id" ref="model_dist_report_van_stock"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.dist_scoped_read else [('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_retailer_aging_company" model="ir.rule">
+        <field name="name">Report company dist.report.retailer.aging</field>
+        <field name="model_id" ref="model_dist_report_retailer_aging"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_retailer_aging_scope" model="ir.rule">
+        <field name="name">Report allowed warehouses dist.report.retailer.aging</field>
+        <field name="model_id" ref="model_dist_report_retailer_aging"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.dist_scoped_read else [('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_sales_company" model="ir.rule">
+        <field name="name">Report company dist.report.sales</field>
+        <field name="model_id" ref="model_dist_report_sales"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_sales_scope" model="ir.rule">
+        <field name="name">Report allowed warehouses dist.report.sales</field>
+        <field name="model_id" ref="model_dist_report_sales"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.dist_scoped_read else [('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_damaged_company" model="ir.rule">
+        <field name="name">Report company dist.report.damaged</field>
+        <field name="model_id" ref="model_dist_report_damaged"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_report_damaged_scope" model="ir.rule">
+        <field name="name">Report allowed warehouses dist.report.damaged</field>
+        <field name="model_id" ref="model_dist_report_damaged"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.dist_scoped_read else [('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR-USR-01 (X-02): allowed distribution warehouses on the user form. -->
+<odoo>
+    <record id="view_users_form_dist" model="ir.ui.view">
+        <field name="name">res.users.form.dist</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Distribution" name="dist_van_sales" groups="dist_van_sales.group_dist_admin,base.group_system" invisible="share">
+                    <group>
+                        <field name="dist_allowed_warehouse_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

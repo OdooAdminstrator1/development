@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dist_van_sales.DistMapAction">
+        <div class="o_dist_map_action d-flex flex-column h-100">
+            <div class="o_dist_map_filters d-flex flex-wrap gap-2 p-2 border-bottom">
+                <select class="form-select w-auto" name="business_day_id" t-on-change="(ev) => this.onFilter('business_day_id', ev)">
+                    <option value="">All Business Days</option>
+                    <t t-foreach="state.options.business_days" t-as="bd" t-key="bd.id">
+                        <option t-att-value="bd.id" t-att-selected="bd.id === state.filters.business_day_id" t-esc="bd.name"/>
+                    </t>
+                </select>
+                <select class="form-select w-auto" name="distributor_id" t-on-change="(ev) => this.onFilter('distributor_id', ev)">
+                    <option value="">All distributors</option>
+                    <t t-foreach="state.options.distributors" t-as="d" t-key="d.id">
+                        <option t-att-value="d.id" t-esc="d.name"/>
+                    </t>
+                </select>
+                <select class="form-select w-auto" name="region_id" t-on-change="(ev) => this.onFilter('region_id', ev)">
+                    <option value="">All regions</option>
+                    <t t-foreach="state.options.regions" t-as="r" t-key="r.id">
+                        <option t-att-value="r.id" t-esc="r.name"/>
+                    </t>
+                </select>
+                <select class="form-select w-auto" name="kind" t-on-change="(ev) => this.onFilter('kind', ev)">
+                    <option value="">Pre-invoices and collections</option>
+                    <option value="pre_invoice">Pre-invoices</option>
+                    <option value="collection">Collections</option>
+                </select>
+                <span class="o_dist_map_count align-self-center"><t t-esc="state.count"/> on the map</span>
+                <span t-if="state.missing" class="o_dist_map_missing align-self-center text-muted">
+                    <t t-esc="state.missing"/> without GPS (not shown)
+                </span>
+                <span t-if="state.tilesUnavailable" class="o_dist_map_tiles_unavailable align-self-center text-warning">
+                    Map tiles are unavailable; the points are still shown.
+                </span>
+            </div>
+            <!-- Leaflet positions tiles for a left-to-right box; the page around it follows the user language (FR-UI-05). -->
+            <div class="o_dist_map_canvas flex-grow-1" dir="ltr" t-ref="map"/>
+        </div>
+    </t>
+</templates>

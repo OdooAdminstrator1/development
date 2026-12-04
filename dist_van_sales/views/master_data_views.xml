@@ -1,0 +1,579 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 2 master data views (Part 09 §9.2; L-VIEW-11…17, L-VIEW-23). -->
+<odoo>
+    <!-- ===================== Region (M-01) -->
+    <record id="view_dist_region_tree" model="ir.ui.view">
+        <field name="name">dist.region.tree</field>
+        <field name="model">dist.region</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="retailer_count"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_region_form" model="ir.ui.view">
+        <field name="name">dist.region.form</field>
+        <field name="model">dist.region</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="retailer_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="distributor_ids" readonly="1">
+                        <tree><field name="code"/><field name="name"/><field name="account_state"/></tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_dist_region_search" model="ir.ui.view">
+        <field name="name">dist.region.search</field>
+        <field name="model">dist.region</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="code"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_region" model="ir.actions.act_window">
+        <field name="name">Regions</field>
+        <field name="res_model">dist.region</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ===================== Retailer (M-02) -->
+    <record id="view_dist_retailer_tree" model="ir.ui.view">
+        <field name="name">dist.retailer.tree</field>
+        <field name="model">dist.retailer</field>
+        <field name="arch" type="xml">
+            <tree decoration-warning="approval_state == 'to_approve'" decoration-muted="not active">
+                <field name="ref"/>
+                <field name="shop_name"/>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="region_id"/>
+                <field name="approval_state" widget="badge" decoration-warning="approval_state == 'to_approve'" decoration-success="approval_state == 'approved'"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="open_balance" groups="dist_van_sales.group_dist_read" sum="Total"/>
+                <field name="active" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_retailer_form" model="ir.ui.view">
+        <field name="name">dist.retailer.form</field>
+        <field name="model">dist.retailer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            groups="dist_van_sales.group_dist_supervisor" invisible="approval_state != 'to_approve'"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            groups="dist_van_sales.group_dist_supervisor" invisible="approval_state != 'to_approve'"/>
+                    <field name="approval_state" widget="statusbar" statusbar_visible="to_approve,approved"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not duplicate_phone_ids">
+                    <strong>Same phone number as:</strong>
+                    <field name="duplicate_phone_ids" widget="many2many_tags" readonly="1" nolabel="1"/>
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box" groups="dist_van_sales.group_dist_read">
+                        <button name="action_open_pre_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o" string="Pre-invoices"/>
+                        <button name="action_open_pre_invoices" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="open_balance" widget="statinfo" string="Balance"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="ref" readonly="1" placeholder="New"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="shop_name"/>
+                            <field name="name"/>
+                            <field name="phone"/>
+                            <field name="region_id" options="{'no_create': True}"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="address"/>
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <field name="currency_id" invisible="not id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id"/>
+                        </group>
+                        <group string="Origin" invisible="not id">
+                            <field name="created_by_type"/>
+                            <field name="created_by_distributor_id" invisible="not created_by_distributor_id"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approved_on" invisible="not approved_on"/>
+                            <field name="merged_into_id" invisible="not merged_into_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_dist_retailer_search" model="ir.ui.view">
+        <field name="name">dist.retailer.search</field>
+        <field name="model">dist.retailer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="ref"/><field name="shop_name"/><field name="name"/><field name="phone"/><field name="region_id"/>
+                <filter name="to_approve" string="To approve" domain="[('approval_state', '=', 'to_approve')]"/>
+                <filter name="with_balance" string="With open balance" domain="[('open_balance', '>', 0)]"
+                        groups="dist_van_sales.group_dist_read"/>
+                <filter name="from_app" string="Created in app" domain="[('created_by_type', '=', 'distributor')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_region" string="Region" context="{'group_by': 'region_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_retailer" model="ir.actions.act_window">
+        <field name="name">Retailers</field>
+        <field name="res_model">dist.retailer</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ===================== Distributor (M-03) -->
+    <record id="view_dist_distributor_tree" model="ir.ui.view">
+        <field name="name">dist.distributor.tree</field>
+        <field name="model">dist.distributor</field>
+        <field name="arch" type="xml">
+            <tree create="false">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="region_id"/>
+                <field name="vehicle_id"/>
+                <field name="home_warehouse_id"/>
+                <field name="account_state" widget="badge"/>
+                <field name="last_sync_on"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_distributor_form" model="ir.ui.view">
+        <field name="name">dist.distributor.form</field>
+        <field name="model">dist.distributor</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_deactivate" type="object" string="Deactivate" groups="dist_van_sales.group_dist_admin"
+                            invisible="account_state == 'deactivated'" confirm="Deactivate this account? The user is archived and all device tokens are revoked."/>
+                    <button name="action_reactivate" type="object" string="Reactivate" groups="dist_van_sales.group_dist_admin"
+                            invisible="account_state != 'deactivated'"/>
+                    <field name="account_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="user_id"/>
+                            <field name="region_id" options="{'no_create': True}"/>
+                            <field name="phone"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_id"/>
+                            <field name="home_warehouse_id"/>
+                            <field name="first_login_on"/>
+                            <field name="password_changed"/>
+                            <field name="last_sync_on"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Devices" name="devices">
+                            <field name="device_ids" readonly="1">
+                                <tree><field name="device_uid"/><field name="model"/><field name="state" widget="badge"/><field name="app_version"/><field name="last_sync_on"/><field name="unsynced_count"/></tree>
+                            </field>
+                        </page>
+                        <page string="Distributor days" name="distributor_days">
+                            <field name="distributor_day_ids" readonly="1">
+                                <tree><field name="name"/><field name="business_day_id"/><field name="vehicle_id"/><field name="warehouse_id"/><field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-success="state == 'posted'"/></tree>
+                            </field>
+                        </page>
+                        <page string="Assignment history" name="history">
+                            <field name="history_ids" readonly="1">
+                                <tree><field name="assignment_type"/><field name="region_id"/><field name="vehicle_id"/><field name="date_from"/><field name="date_to"/><field name="changed_by_id"/></tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_dist_distributor_search" model="ir.ui.view">
+        <field name="name">dist.distributor.search</field>
+        <field name="model">dist.distributor</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/><field name="name"/><field name="region_id"/>
+                <filter name="deactivated" string="Deactivated" domain="[('account_state', '=', 'deactivated')]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_distributor" model="ir.actions.act_window">
+        <field name="name">Distributors</field>
+        <field name="res_model">dist.distributor</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_dist_distributor_new" model="ir.actions.act_window">
+        <field name="name">New distributor</field>
+        <field name="res_model">dist.distributor.account.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="groups_id" eval="[(4, ref('group_dist_admin'))]"/>
+    </record>
+
+    <!-- ===================== W-07 -->
+    <record id="view_dist_distributor_account_wizard_form" model="ir.ui.view">
+        <field name="name">dist.distributor.account.wizard.form</field>
+        <field name="model">dist.distributor.account.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Distributor account">
+                <field name="mode" invisible="1"/>
+                <group invisible="mode != 'create'">
+                    <field name="name" required="mode == 'create'"/>
+                    <field name="login" required="mode == 'create'"/>
+                    <field name="phone"/>
+                    <field name="region_id" required="mode == 'create'" options="{'no_create': True}"/>
+                    <field name="company_id" invisible="1"/>
+                </group>
+                <group invisible="mode != 'reactivate'">
+                    <field name="distributor_id"/>
+                </group>
+                <group>
+                    <field name="password" password="True" required="1"/>
+                </group>
+                <p class="text-muted">At least 8 characters, with an uppercase letter, a lowercase letter and a digit. Hand it over in person; the distributor must change it at the first login.</p>
+                <footer>
+                    <button name="action_create_account" type="object" string="Create account" class="btn-primary" invisible="mode != 'create'"/>
+                    <button name="action_reactivate" type="object" string="Reactivate" class="btn-primary" invisible="mode != 'reactivate'"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== Vehicle (M-04) -->
+    <record id="view_dist_vehicle_tree" model="ir.ui.view">
+        <field name="name">dist.vehicle.tree</field>
+        <field name="model">dist.vehicle</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="plate_number"/>
+                <field name="home_warehouse_id"/>
+                <field name="van_location_display"/>
+                <field name="distributor_id"/>
+                <field name="default_template_id"/>
+                <field name="van_qty_total"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_vehicle_form" model="ir.ui.view">
+        <field name="name">dist.vehicle.form</field>
+        <field name="model">dist.vehicle</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_van_stock" type="object" class="oe_stat_button" icon="fa-cubes" invisible="not id">
+                            <field name="van_qty_total" widget="statinfo" string="Van stock"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Vehicle name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="plate_number" readonly="id"/>
+                            <field name="home_warehouse_id" options="{'no_create': True}"/>
+                            <field name="van_location_display" invisible="not id"/>
+                            <field name="location_id" invisible="not id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="distributor_id"/>
+                            <field name="default_template_id" options="{'no_create': True}"/>
+                            <field name="alt_template_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="action_dist_vehicle" model="ir.actions.act_window">
+        <field name="name">Vehicles</field>
+        <field name="res_model">dist.vehicle</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ===================== Assignment history (M-05) -->
+    <record id="view_dist_assignment_history_tree" model="ir.ui.view">
+        <field name="name">dist.assignment.history.tree</field>
+        <field name="model">dist.assignment.history</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="distributor_id"/>
+                <field name="assignment_type"/>
+                <field name="region_id"/>
+                <field name="vehicle_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="changed_by_id"/>
+                <field name="handover_mode"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_assignment_history_search" model="ir.ui.view">
+        <field name="name">dist.assignment.history.search</field>
+        <field name="model">dist.assignment.history</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="distributor_id"/><field name="region_id"/><field name="vehicle_id"/>
+                <filter name="current" string="Current" domain="[('date_to', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_assignment_history" model="ir.actions.act_window">
+        <field name="name">Assignment History</field>
+        <field name="res_model">dist.assignment.history</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- ===================== Load template (M-06/M-07) -->
+    <record id="view_dist_load_template_tree" model="ir.ui.view">
+        <field name="name">dist.load.template.tree</field>
+        <field name="model">dist.load.template</field>
+        <field name="arch" type="xml">
+            <tree><field name="name"/><field name="company_id" groups="base.group_multi_company"/></tree>
+        </field>
+    </record>
+    <record id="view_dist_load_template_form" model="ir.ui.view">
+        <field name="name">dist.load.template.form</field>
+        <field name="model">dist.load.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Template name"/></h1></div>
+                    <field name="active" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="packaging_id" options="{'no_create': True}"/>
+                                    <field name="packaging_qty" invisible="not packaging_id"/>
+                                    <field name="quantity" readonly="packaging_id"/>
+                                    <field name="product_uom_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Vehicles" name="vehicles">
+                            <field name="vehicle_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_dist_load_template" model="ir.actions.act_window">
+        <field name="name">Load Templates</field>
+        <field name="res_model">dist.load.template</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ===================== Device (M-08) -->
+    <record id="view_dist_device_tree" model="ir.ui.view">
+        <field name="name">dist.device.tree</field>
+        <field name="model">dist.device</field>
+        <field name="arch" type="xml">
+            <tree create="false">
+                <field name="distributor_id"/>
+                <field name="device_uid"/>
+                <field name="model"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'blocked'"/>
+                <field name="app_version"/>
+                <field name="last_sync_on"/>
+                <field name="unsynced_count"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_device_form" model="ir.ui.view">
+        <field name="name">dist.device.form</field>
+        <field name="model">dist.device</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            groups="dist_van_sales.group_dist_admin" invisible="state != 'pending'"/>
+                    <button name="action_open_block" type="object" string="Block"
+                            groups="dist_van_sales.group_dist_admin" invisible="state == 'blocked'"/>
+                    <button name="action_unblock" type="object" string="Unblock"
+                            groups="dist_van_sales.group_dist_admin" invisible="state != 'blocked' or released_on"/>
+                    <button name="action_open_release" type="object" string="Release phone"
+                            groups="dist_van_sales.group_dist_admin" invisible="state != 'blocked' or released_on"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="distributor_id" readonly="1"/>
+                            <field name="device_uid" readonly="1"/>
+                            <field name="model" readonly="1"/>
+                            <field name="os_version" readonly="1"/>
+                            <field name="app_version" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="bound_on" readonly="1"/>
+                            <field name="approved_by_id" readonly="1"/>
+                            <field name="token_issued_on" readonly="1"/>
+                            <field name="token_revoked_on" readonly="1"/>
+                            <field name="last_sync_on" readonly="1"/>
+                            <field name="unsynced_count" readonly="1"/>
+                            <field name="unsynced_reported_on" readonly="1"/>
+                            <field name="block_reason" readonly="1" invisible="not block_reason"/>
+                            <field name="released_on" readonly="1" invisible="not released_on"/>
+                            <field name="released_by_id" readonly="1" invisible="not released_on"/>
+                            <field name="released_device_uid" readonly="1" invisible="not released_on"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="action_dist_device" model="ir.actions.act_window">
+        <field name="name">Devices</field>
+        <field name="res_model">dist.device</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="view_dist_device_block_wizard_form" model="ir.ui.view">
+        <field name="name">dist.device.block.wizard.form</field>
+        <field name="model">dist.device.block.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Block device">
+                <field name="device_ids" invisible="1"/>
+                <group><field name="reason" placeholder="e.g. lost, stolen"/></group>
+                <footer>
+                    <button name="action_block" type="object" string="Block" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== Reasons (M-09/M-10) -->
+    <record id="view_dist_cash_reason_tree" model="ir.ui.view">
+        <field name="name">dist.cash.reason.tree</field>
+        <field name="model">dist.cash.reason</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="code" readonly="is_system"/>
+                <field name="name" readonly="is_system"/>
+                <field name="is_system"/>
+                <field name="company_id" groups="base.group_multi_company" readonly="is_system"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_dist_cash_reason" model="ir.actions.act_window">
+        <field name="name">Cash Difference Reasons</field>
+        <field name="res_model">dist.cash.reason</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <record id="view_dist_cancel_reason_tree" model="ir.ui.view">
+        <field name="name">dist.cancel.reason.tree</field>
+        <field name="model">dist.cancel.reason</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_dist_cancel_reason" model="ir.actions.act_window">
+        <field name="name">Cancellation Reasons</field>
+        <field name="res_model">dist.cancel.reason</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- ===================== product.template (X-04, L-VIEW-23) -->
+    <record id="product_template_form_view_dist" model="ir.ui.view">
+        <field name="name">product.template.form.dist</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <group name="sale" position="inside">
+                <field name="dist_sold_by_distributors"/>
+            </group>
+        </field>
+    </record>
+    <record id="view_dist_retailer_reject_wizard_form" model="ir.ui.view">
+        <field name="name">dist.retailer.reject.wizard.form</field>
+        <field name="model">dist.retailer.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject retailer">
+                <group>
+                    <field name="retailer_id"/>
+                    <field name="mode" widget="radio"/>
+                    <field name="target_id" invisible="mode != 'merge'" required="mode == 'merge'" options="{'no_create': True}"/>
+                    <field name="note"/>
+                </group>
+                <div class="alert alert-info" role="status" invisible="mode != 'merge'">
+                    Every pre-invoice of this retailer, including those of closed Business Days, moves to the target. Amounts, states and payments do not change.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not cross_region">
+                    The target is in another region: the distributor who proposed this retailer may lose mobile access to the moved debts.
+                </div>
+                <group invisible="not cross_region">
+                    <field name="cross_region" invisible="1"/>
+                    <field name="confirm_cross_region"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Reject" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

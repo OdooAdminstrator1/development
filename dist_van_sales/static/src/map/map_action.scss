@@ -1,0 +1,6 @@
+.o_dist_map_canvas { min-height: 400px; }
+.o_dist_map_dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.o_dist_map_cluster {
+    background: rgba(31, 119, 180, 0.75); color: #fff; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-weight: bold;
+}

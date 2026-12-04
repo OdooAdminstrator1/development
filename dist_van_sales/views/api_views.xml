@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 7 backend screens (DEC-113): M-18 Sync Log (FR-MON-04, L-MENU-10) and the FR-DEV-05 Release phone wizard. -->
+<odoo>
+    <record id="view_dist_sync_log_tree" model="ir.ui.view">
+        <field name="name">dist.sync.log.tree</field>
+        <field name="model">dist.sync.log</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false" decoration-danger="result == 'rejected' and not resolved"
+                  decoration-muted="resolved">
+                <header>
+                    <button name="action_mark_resolved" type="object" string="Mark resolved"
+                            groups="dist_van_sales.group_dist_supervisor"/>
+                </header>
+                <field name="received_on"/>
+                <field name="distributor_id"/>
+                <field name="device_id"/>
+                <field name="business_day_id"/>
+                <field name="tx_type"/>
+                <field name="client_uuid"/>
+                <field name="result" widget="badge" decoration-success="result == 'accepted'"
+                       decoration-info="result == 'duplicate'" decoration-danger="result == 'rejected'"/>
+                <field name="error_code"/>
+                <field name="error_message" optional="show"/>
+                <field name="resolved"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_sync_log_form" model="ir.ui.view">
+        <field name="name">dist.sync.log.form</field>
+        <field name="model">dist.sync.log</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_mark_resolved" type="object" string="Mark resolved" class="btn-primary"
+                            groups="dist_van_sales.group_dist_supervisor" invisible="result != 'rejected' or resolved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="received_on"/>
+                            <field name="distributor_id"/>
+                            <field name="device_id"/>
+                            <field name="business_day_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="tx_type"/>
+                            <field name="client_uuid"/>
+                            <field name="result"/>
+                            <field name="error_code"/>
+                            <field name="error_message"/>
+                            <field name="resolved"/>
+                        </group>
+                    </group>
+                    <label for="payload"/>
+                    <field name="payload"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_dist_sync_log_search" model="ir.ui.view">
+        <field name="name">dist.sync.log.search</field>
+        <field name="model">dist.sync.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="distributor_id"/>
+                <field name="client_uuid"/>
+                <field name="error_code"/>
+                <filter name="rejected_unresolved" string="Rejected – unresolved"
+                        domain="[('result', '=', 'rejected'), ('resolved', '=', False)]"/>
+                <filter name="rejected" string="Rejected" domain="[('result', '=', 'rejected')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_distributor" string="Distributor" context="{'group_by': 'distributor_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'tx_type'}"/>
+                    <filter name="group_error" string="Error code" context="{'group_by': 'error_code'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_sync_log" model="ir.actions.act_window">
+        <field name="name">Sync Log</field>
+        <field name="res_model">dist.sync.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_rejected_unresolved': 1}</field>
+    </record>
+    <record id="view_dist_device_release_wizard_form" model="ir.ui.view">
+        <field name="name">dist.device.release.wizard.form</field>
+        <field name="model">dist.device.release.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Release phone">
+                <field name="device_id" invisible="1"/>
+                <div class="alert alert-warning" role="alert">
+                    Releasing frees this phone so it can register again. The device record and its history stay.
+                    Nothing on the phone is erased or transferred. The count below is only the last one the phone
+                    reported: zero, missing or old counts do not prove that the phone has no unsent work.
+                </div>
+                <group>
+                    <field name="unsynced_count"/>
+                    <field name="unsynced_reported_on"/>
+                    <field name="override" invisible="unsynced_count &lt;= 0"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Release phone" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <!-- FR-DDY-05 Start closing confirmation -->
+    <record id="view_dist_start_closing_wizard_form" model="ir.ui.view">
+        <field name="name">dist.start.closing.wizard.form</field>
+        <field name="model">dist.start.closing.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Start closing">
+                <field name="day_id" invisible="1"/>
+                <p>Start closing? The app can no longer send sales or collections for this distributor-day, and the sold
+                    transfer is created from the pre-invoices.</p>
+                <group>
+                    <field name="last_sync_on"/>
+                    <field name="unsynced_count"/>
+                    <field name="unsynced_reported_on"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Start closing" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part 09 §9.1 menus available in Step 1 (L-MENU root, Configuration › Settings,
+     Configuration › Warehouses). Other menus are added with their models. -->
+<odoo>
+    <menuitem id="menu_dist_root" name="Distribution" web_icon="dist_van_sales,static/description/icon.png"
+              groups="group_dist_read" sequence="45"/>
+    <menuitem id="menu_dist_operations" name="Operations" parent="menu_dist_root" sequence="10"/>
+    <menuitem id="menu_dist_business_day" name="Business Days" parent="menu_dist_operations" action="action_dist_business_day" groups="group_dist_read" sequence="10"/>
+    <menuitem id="menu_dist_open_today" name="Open Today's Business Day" parent="menu_dist_operations" action="action_dist_open_today" groups="group_dist_supervisor" sequence="15"/>
+    <menuitem id="menu_dist_distributor_day" name="Distributor Days" parent="menu_dist_operations" action="action_dist_distributor_day" groups="group_dist_read" sequence="20"/>
+    <menuitem id="menu_dist_pre_invoice" name="Pre-invoices" parent="menu_dist_operations" action="action_dist_pre_invoice" groups="group_dist_read" sequence="30"/>
+    <menuitem id="menu_dist_collection" name="Collections" parent="menu_dist_operations" action="action_dist_collection" groups="group_dist_read" sequence="40"/>
+    <menuitem id="menu_dist_day_so" name="Day Sales Orders" parent="menu_dist_operations" action="action_dist_day_so" groups="group_dist_read" sequence="45"/>
+    <menuitem id="menu_dist_payment" name="Distribution Payments" parent="menu_dist_operations" action="action_dist_payment" groups="group_dist_cashier,group_dist_accountant,group_dist_auditor" sequence="50"/>
+    <menuitem id="menu_dist_monitoring" name="Monitoring" parent="menu_dist_root" sequence="30"/>
+    <menuitem id="menu_dist_monitoring_live" name="Live Monitoring" parent="menu_dist_monitoring" action="action_dist_monitoring" groups="group_dist_supervisor,group_dist_auditor" sequence="10"/>
+    <menuitem id="menu_dist_map" name="Map" parent="menu_dist_monitoring" action="action_dist_map" groups="group_dist_supervisor,group_dist_auditor" sequence="20"/>
+    <menuitem id="menu_dist_sync_log" name="Sync Log" parent="menu_dist_monitoring" action="action_dist_sync_log" groups="group_dist_supervisor,group_dist_auditor" sequence="30"/>
+    <menuitem id="menu_dist_reports" name="Reports" parent="menu_dist_root" sequence="40"/>
+    <menuitem id="menu_dist_report_daily" name="Daily Distribution" parent="menu_dist_reports" action="action_dist_report_daily_stock" groups="group_dist_read" sequence="10"/>
+    <menuitem id="menu_dist_report_van_stock" name="Van Stock" parent="menu_dist_reports" action="action_dist_report_van_stock" groups="group_dist_admin,group_dist_supervisor,group_dist_keeper,group_dist_auditor" sequence="20"/>
+    <menuitem id="menu_dist_report_cash" name="Cash Differences" parent="menu_dist_reports" action="action_dist_report_cash" groups="group_dist_admin,group_dist_supervisor,group_dist_cashier,group_dist_accountant,group_dist_auditor" sequence="30"/>
+    <menuitem id="menu_dist_report_aging" name="Retailer Balances &amp; Aging" parent="menu_dist_reports" action="action_dist_report_retailer_aging" groups="group_dist_admin,group_dist_supervisor,group_dist_cashier,group_dist_accountant,group_dist_auditor" sequence="40"/>
+    <menuitem id="menu_dist_report_sales" name="Sales Analysis" parent="menu_dist_reports" action="action_dist_report_sales" groups="group_dist_admin,group_dist_supervisor,group_dist_accountant,group_dist_auditor" sequence="50"/>
+    <menuitem id="menu_dist_report_damaged" name="Damaged / Lost" parent="menu_dist_reports" action="action_dist_report_damaged" groups="group_dist_admin,group_dist_supervisor,group_dist_keeper,group_dist_accountant,group_dist_auditor" sequence="60"/>
+    <menuitem id="menu_dist_master_data" name="Master Data" parent="menu_dist_root" sequence="50"/>
+    <menuitem id="menu_dist_retailer" name="Retailers" parent="menu_dist_master_data" action="action_dist_retailer" groups="group_dist_read" sequence="10"/>
+    <menuitem id="menu_dist_region" name="Regions" parent="menu_dist_master_data" action="action_dist_region" groups="group_dist_read" sequence="20"/>
+    <menuitem id="menu_dist_distributor" name="Distributors" parent="menu_dist_master_data" action="action_dist_distributor" groups="group_dist_read" sequence="30"/>
+    <menuitem id="menu_dist_distributor_new" name="New distributor" parent="menu_dist_master_data" action="action_dist_distributor_new" groups="group_dist_admin" sequence="31"/>
+    <menuitem id="menu_dist_vehicle" name="Vehicles" parent="menu_dist_master_data" action="action_dist_vehicle" groups="group_dist_read" sequence="40"/>
+    <menuitem id="menu_dist_load_template" name="Load Templates" parent="menu_dist_master_data" action="action_dist_load_template" groups="group_dist_admin,group_dist_keeper,group_dist_supervisor,group_dist_auditor" sequence="50"/>
+    <menuitem id="menu_dist_device" name="Devices" parent="menu_dist_master_data" action="action_dist_device" groups="group_dist_admin,group_dist_supervisor,group_dist_auditor" sequence="60"/>
+    <menuitem id="menu_dist_assignment_history" name="Assignment History" parent="menu_dist_master_data" action="action_dist_assignment_history" groups="group_dist_admin,group_dist_supervisor,group_dist_keeper,group_dist_auditor" sequence="70"/>
+    <menuitem id="menu_dist_configuration" name="Configuration" parent="menu_dist_root"
+              groups="group_dist_admin" sequence="90"/>
+    <menuitem id="menu_dist_settings" name="Settings" parent="menu_dist_configuration"
+              action="action_dist_settings_wizard" groups="group_dist_admin" sequence="10"/>
+    <menuitem id="menu_dist_warehouse_config" name="Warehouses" parent="menu_dist_configuration"
+              action="action_dist_warehouse_config" groups="group_dist_admin" sequence="20"/>
+    <menuitem id="menu_dist_cash_reason" name="Cash Difference Reasons" parent="menu_dist_configuration" action="action_dist_cash_reason" groups="group_dist_admin" sequence="30"/>
+    <menuitem id="menu_dist_cancel_reason" name="Cancellation Reasons" parent="menu_dist_configuration" action="action_dist_cancel_reason" groups="group_dist_admin" sequence="40"/>
+    <menuitem id="menu_dist_scrap_reason" name="Scrap Reasons" parent="menu_dist_configuration" action="action_dist_scrap_reason" groups="group_dist_admin" sequence="50"/>
+</odoo>

@@ -1,0 +1,45 @@
+# Part 16 §16.1 (DEP-01, NFR-PLT-01): manifest as prescribed.
+{
+    'name': 'Distribution (Van Sales)',
+    'version': '17.0.1.16.3',
+    'category': 'Sales/Distribution',
+    'summary': 'Van / route sales: business days, van stock, cash, Day Sales Orders, reports',
+    'description': 'Van / route sales distribution for Odoo 17.0 Community. See README.rst and doc/user_guide_en.rst, doc/user_guide_ar.rst.',
+    'author': 'Distribution module project',
+    'license': 'OPL-1',
+    # NFR-PLT-02: a new module on standard Inventory, Sales and Invoicing only.
+    'depends': ['mail', 'resource', 'product', 'uom', 'stock', 'sale_management', 'sale_stock', 'account'],
+    'data': [
+        'security/dist_security.xml',
+        'security/ir.model.access.csv',
+        'security/day_so_security.xml',
+        'security/report_security.xml',
+        'data/company_state.xml',
+        'data/ir_config_parameter.xml',
+        'data/sequences.xml',
+        'data/activity_types.xml',
+        'data/ir_cron.xml',
+        'data/reasons.xml',
+        'views/res_config_settings_views.xml',
+        'views/res_users_views.xml',
+        'views/dist_warehouse_config_views.xml',
+        'wizards/dist_settings_wizard_views.xml',
+        'views/master_data_views.xml',
+        'views/operations_views.xml',
+        'views/account_payment_views.xml',
+        'views/day_so_views.xml',
+        'views/correction_views.xml',
+        'views/report_views.xml',
+        'views/monitoring_views.xml',
+        'views/api_views.xml',
+        'views/menus.xml',
+        'data/upgrade_recompute.xml',
+    ],
+    # The map (FR-MAP-01, SDD-13) loads the bundled Leaflet from static/lib/leaflet on demand.
+    'assets': {
+        'web.assets_backend': ['dist_van_sales/static/src/map/*'],
+        'web.assets_tests': ['dist_van_sales/static/tests/tours/*.js'],  # browser tests only
+    },
+    'application': True,
+    'installable': True,
+}

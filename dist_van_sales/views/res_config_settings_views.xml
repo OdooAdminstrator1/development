@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR-SET-01 (DEC-101): Distribution section of the standard Settings page, for Settings
+     administrators (res.config.settings is usable by base.group_system only). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.dist_van_sales</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="60"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Distribution" string="Distribution" name="dist_van_sales" groups="base.group_system">
+                    <block title="Prices and customer" name="dist_prices_setting_container">
+                        <setting id="dist_pricelist_setting" string="Distribution pricelist" company_dependent="1"
+                                 help="Its currency is the distribution currency.">
+                            <field name="dist_pricelist_id" domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
+                            <div class="mt8">
+                                <button name="action_dist_prices_to_fix" type="object" class="btn-link" icon="fa-exclamation-triangle">
+                                    <field name="dist_price_issue_count" class="mr4"/> distribution price(s) with more decimals than the currency
+                                </button>
+                            </div>
+                        </setting>
+                        <setting id="dist_customer_setting" string="Distribution Customer" company_dependent="1"
+                                 help="Generic customer of the Day Sales Orders.">
+                            <field name="dist_customer_id"/>
+                        </setting>
+                        <setting id="dist_tax_setting" string="Distribution sales tax (price included)" company_dependent="1">
+                            <field name="dist_sales_tax_id" domain="[('type_tax_use', '=', 'sale'), ('price_include', '=', True), ('company_id', '=', company_id)]"/>
+                        </setting>
+                        <setting id="dist_journal_setting" string="Default distribution cash journal" company_dependent="1">
+                            <field name="dist_cash_journal_id" domain="[('type', '=', 'cash'), ('company_id', '=', company_id)]"/>
+                        </setting>
+                    </block>
+                    <block title="Operations" name="dist_operations_setting_container">
+                        <setting id="dist_retailer_mode_setting" string="Retailer creation mode" company_dependent="1">
+                            <field name="dist_retailer_creation_mode" widget="radio"/>
+                        </setting>
+                        <setting id="dist_unsynced_setting" string="Unsynced warning after (hours)" company_dependent="1">
+                            <field name="dist_unsynced_warning_hours"/>
+                        </setting>
+                        <setting id="dist_max_open_setting" string="Maximum Business Day open duration (calendar days)" company_dependent="1">
+                            <field name="dist_max_open_days"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

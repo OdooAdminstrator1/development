@@ -1,0 +1,138 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dist_warehouse_config_admin,dist.warehouse.config ADM,model_dist_warehouse_config,group_dist_admin,1,1,1,1
+access_dist_warehouse_config_supervisor,dist.warehouse.config SUP,model_dist_warehouse_config,group_dist_supervisor,1,0,0,0
+access_dist_warehouse_config_keeper,dist.warehouse.config WHK,model_dist_warehouse_config,group_dist_keeper,1,0,0,0
+access_dist_warehouse_config_accountant,dist.warehouse.config ACC,model_dist_warehouse_config,group_dist_accountant,1,0,0,0
+access_dist_warehouse_config_auditor,dist.warehouse.config AUD,model_dist_warehouse_config,group_dist_auditor,1,0,0,0
+access_dist_settings_wizard_admin,dist.settings.wizard ADM,model_dist_settings_wizard,group_dist_admin,1,1,1,1
+access_dist_read_stock_picking,stock.picking dist read,stock.model_stock_picking,group_dist_read,1,0,0,0
+access_dist_read_stock_move,stock.move dist read,stock.model_stock_move,group_dist_read,1,0,0,0
+access_dist_read_stock_move_line,stock.move.line dist read,stock.model_stock_move_line,group_dist_read,1,0,0,0
+access_dist_read_stock_scrap,stock.scrap dist read,stock.model_stock_scrap,group_dist_read,1,0,0,0
+access_dist_read_stock_quant,stock.quant dist read,stock.model_stock_quant,group_dist_read,1,0,0,0
+access_dist_read_stock_location,stock.location dist read,stock.model_stock_location,group_dist_read,1,0,0,0
+access_dist_read_stock_warehouse,stock.warehouse dist read,stock.model_stock_warehouse,group_dist_read,1,0,0,0
+access_dist_read_sale_order,sale.order dist read,sale.model_sale_order,group_dist_read,1,0,0,0
+access_dist_read_sale_order_line,sale.order.line dist read,sale.model_sale_order_line,group_dist_read,1,0,0,0
+access_dist_read_account_payment,account.payment dist read,account.model_account_payment,group_dist_read,1,0,0,0
+access_dist_read_product_packaging,product.packaging dist read,product.model_product_packaging,group_dist_read,1,0,0,0
+access_dist_region_admin,dist.region ADM,model_dist_region,group_dist_admin,1,1,1,0
+access_dist_region_read,dist.region READ,model_dist_region,group_dist_read,1,0,0,0
+access_dist_region_dst,dist.region DST,model_dist_region,group_dist_distributor,1,0,0,0
+access_dist_retailer_admin,dist.retailer ADM,model_dist_retailer,group_dist_admin,1,1,1,0
+access_dist_retailer_supervisor,dist.retailer SUP,model_dist_retailer,group_dist_supervisor,1,1,1,0
+access_dist_retailer_read,dist.retailer READ,model_dist_retailer,group_dist_read,1,0,0,0
+access_dist_retailer_dst,dist.retailer DST,model_dist_retailer,group_dist_distributor,1,0,1,0
+access_dist_distributor_admin,dist.distributor ADM,model_dist_distributor,group_dist_admin,1,1,1,0
+access_dist_distributor_read,dist.distributor READ,model_dist_distributor,group_dist_read,1,0,0,0
+access_dist_distributor_dst,dist.distributor DST,model_dist_distributor,group_dist_distributor,1,0,0,0
+access_dist_vehicle_admin,dist.vehicle ADM,model_dist_vehicle,group_dist_admin,1,1,1,0
+access_dist_vehicle_keeper,dist.vehicle WHK,model_dist_vehicle,group_dist_keeper,1,1,0,0
+access_dist_vehicle_read,dist.vehicle READ,model_dist_vehicle,group_dist_read,1,0,0,0
+access_dist_vehicle_dst,dist.vehicle DST,model_dist_vehicle,group_dist_distributor,1,0,0,0
+access_dist_assignment_history_admin,dist.assignment.history ADM,model_dist_assignment_history,group_dist_admin,1,0,0,0
+access_dist_assignment_history_supervisor,dist.assignment.history SUP,model_dist_assignment_history,group_dist_supervisor,1,0,0,0
+access_dist_assignment_history_keeper,dist.assignment.history WHK,model_dist_assignment_history,group_dist_keeper,1,0,0,0
+access_dist_assignment_history_auditor,dist.assignment.history AUD,model_dist_assignment_history,group_dist_auditor,1,0,0,0
+access_dist_load_template_admin,dist.load.template ADM,model_dist_load_template,group_dist_admin,1,1,1,1
+access_dist_load_template_supervisor,dist.load.template SUP,model_dist_load_template,group_dist_supervisor,1,0,0,0
+access_dist_load_template_keeper,dist.load.template WHK,model_dist_load_template,group_dist_keeper,1,1,1,1
+access_dist_load_template_auditor,dist.load.template AUD,model_dist_load_template,group_dist_auditor,1,0,0,0
+access_dist_load_template_line_admin,dist.load.template.line ADM,model_dist_load_template_line,group_dist_admin,1,1,1,1
+access_dist_load_template_line_supervisor,dist.load.template.line SUP,model_dist_load_template_line,group_dist_supervisor,1,0,0,0
+access_dist_load_template_line_keeper,dist.load.template.line WHK,model_dist_load_template_line,group_dist_keeper,1,1,1,1
+access_dist_load_template_line_auditor,dist.load.template.line AUD,model_dist_load_template_line,group_dist_auditor,1,0,0,0
+access_dist_device_admin,dist.device ADM,model_dist_device,group_dist_admin,1,1,0,0
+access_dist_device_supervisor,dist.device SUP,model_dist_device,group_dist_supervisor,1,0,0,0
+access_dist_device_auditor,dist.device AUD,model_dist_device,group_dist_auditor,1,0,0,0
+access_dist_device_dst,dist.device DST,model_dist_device,group_dist_distributor,1,0,0,0
+access_dist_cash_reason_admin,dist.cash.reason ADM,model_dist_cash_reason,group_dist_admin,1,1,1,1
+access_dist_cash_reason_read,dist.cash.reason READ,model_dist_cash_reason,group_dist_read,1,0,0,0
+access_dist_cancel_reason_admin,dist.cancel.reason ADM,model_dist_cancel_reason,group_dist_admin,1,1,1,1
+access_dist_cancel_reason_read,dist.cancel.reason READ,model_dist_cancel_reason,group_dist_read,1,0,0,0
+access_dist_cancel_reason_dst,dist.cancel.reason DST,model_dist_cancel_reason,group_dist_distributor,1,0,0,0
+access_dist_distributor_account_wizard_admin,dist.distributor.account.wizard ADM,model_dist_distributor_account_wizard,group_dist_admin,1,1,1,1
+access_dist_device_block_wizard_admin,dist.device.block.wizard ADM,model_dist_device_block_wizard,group_dist_admin,1,1,1,1
+access_dist_business_day_admin,dist.business.day ADM,model_dist_business_day,group_dist_admin,1,1,1,0
+access_dist_business_day_supervisor,dist.business.day SUP,model_dist_business_day,group_dist_supervisor,1,1,1,0
+access_dist_business_day_read,dist.business.day READ,model_dist_business_day,group_dist_read,1,0,0,0
+access_dist_business_day_dst,dist.business.day DST,model_dist_business_day,group_dist_distributor,1,0,0,0
+access_dist_distributor_day_admin,dist.distributor.day ADM,model_dist_distributor_day,group_dist_admin,1,1,1,1
+access_dist_distributor_day_supervisor,dist.distributor.day SUP,model_dist_distributor_day,group_dist_supervisor,1,1,1,1
+access_dist_distributor_day_keeper,dist.distributor.day WHK,model_dist_distributor_day,group_dist_keeper,1,1,1,0
+access_dist_distributor_day_read,dist.distributor.day READ,model_dist_distributor_day,group_dist_read,1,0,0,0
+access_dist_distributor_day_dst,dist.distributor.day DST,model_dist_distributor_day,group_dist_distributor,1,0,0,0
+access_dist_distributor_day_line_admin,dist.distributor.day.line ADM,model_dist_distributor_day_line,group_dist_admin,1,1,1,1
+access_dist_distributor_day_line_supervisor,dist.distributor.day.line SUP,model_dist_distributor_day_line,group_dist_supervisor,1,1,1,1
+access_dist_distributor_day_line_keeper,dist.distributor.day.line WHK,model_dist_distributor_day_line,group_dist_keeper,1,1,1,0
+access_dist_distributor_day_line_read,dist.distributor.day.line READ,model_dist_distributor_day_line,group_dist_read,1,0,0,0
+access_dist_distributor_day_line_dst,dist.distributor.day.line DST,model_dist_distributor_day_line,group_dist_distributor,1,0,0,0
+access_dist_scrap_reason_admin,dist.scrap.reason ADM,model_dist_scrap_reason,group_dist_admin,1,1,1,1
+access_dist_scrap_reason_read,dist.scrap.reason READ,model_dist_scrap_reason,group_dist_read,1,0,0,0
+access_dist_topup_wizard_admin,dist.topup.wizard ADM,model_dist_topup_wizard,group_dist_admin,1,1,1,1
+access_dist_topup_wizard_keeper,dist.topup.wizard WHK,model_dist_topup_wizard,group_dist_keeper,1,1,1,1
+access_dist_topup_wizard_line_admin,dist.topup.wizard.line ADM,model_dist_topup_wizard_line,group_dist_admin,1,1,1,1
+access_dist_topup_wizard_line_keeper,dist.topup.wizard.line WHK,model_dist_topup_wizard_line,group_dist_keeper,1,1,1,1
+access_dist_company_state_admin,dist.company.state ADM,model_dist_company_state,group_dist_admin,1,1,0,0
+access_dist_company_state_supervisor,dist.company.state SUP,model_dist_company_state,group_dist_supervisor,1,1,0,0
+access_dist_company_state_erp_manager,dist.company.state Access Rights (company creation),model_dist_company_state,base.group_erp_manager,0,0,1,0
+access_dist_vehicle_reassign_wizard_admin,dist.vehicle.reassign.wizard ADM,model_dist_vehicle_reassign_wizard,group_dist_admin,1,1,1,1
+access_dist_stock_done_wizard_admin,dist.stock.done.wizard ADM,model_dist_stock_done_wizard,group_dist_admin,1,1,1,1
+access_dist_stock_done_wizard_keeper,dist.stock.done.wizard WHK,model_dist_stock_done_wizard,group_dist_keeper,1,1,1,1
+access_dist_vehicle_reassign_wizard_line_admin,dist.vehicle.reassign.wizard.line ADM,model_dist_vehicle_reassign_wizard_line,group_dist_admin,1,1,1,1
+access_dist_van_count_wizard_admin,dist.van.count.wizard ADM,model_dist_van_count_wizard,group_dist_admin,1,1,1,1
+access_dist_van_count_wizard_keeper,dist.van.count.wizard WHK,model_dist_van_count_wizard,group_dist_keeper,1,1,1,1
+access_dist_van_count_wizard_line_admin,dist.van.count.wizard.line ADM,model_dist_van_count_wizard_line,group_dist_admin,1,1,1,1
+access_dist_van_count_wizard_line_keeper,dist.van.count.wizard.line WHK,model_dist_van_count_wizard_line,group_dist_keeper,1,1,1,1
+access_dist_pre_invoice_admin,dist.pre.invoice ADM,model_dist_pre_invoice,group_dist_admin,1,1,0,0
+access_dist_pre_invoice_supervisor,dist.pre.invoice SUP,model_dist_pre_invoice,group_dist_supervisor,1,1,0,0
+access_dist_pre_invoice_read,dist.pre.invoice READ,model_dist_pre_invoice,group_dist_read,1,0,0,0
+access_dist_pre_invoice_dst,dist.pre.invoice DST,model_dist_pre_invoice,group_dist_distributor,1,0,1,0
+access_dist_pre_invoice_line_admin,dist.pre.invoice.line ADM,model_dist_pre_invoice_line,group_dist_admin,1,1,0,0
+access_dist_pre_invoice_line_supervisor,dist.pre.invoice.line SUP,model_dist_pre_invoice_line,group_dist_supervisor,1,1,0,0
+access_dist_pre_invoice_line_read,dist.pre.invoice.line READ,model_dist_pre_invoice_line,group_dist_read,1,0,0,0
+access_dist_pre_invoice_line_dst,dist.pre.invoice.line DST,model_dist_pre_invoice_line,group_dist_distributor,1,0,1,0
+access_dist_collection_admin,dist.collection ADM,model_dist_collection,group_dist_admin,1,1,0,0
+access_dist_collection_supervisor,dist.collection SUP,model_dist_collection,group_dist_supervisor,1,1,0,0
+access_dist_collection_read,dist.collection READ,model_dist_collection,group_dist_read,1,0,0,0
+access_dist_collection_dst,dist.collection DST,model_dist_collection,group_dist_distributor,1,0,1,0
+access_dist_pre_invoice_cancel_wizard_admin,dist.pre.invoice.cancel.wizard ADM,model_dist_pre_invoice_cancel_wizard,group_dist_admin,1,1,1,1
+access_dist_pre_invoice_cancel_wizard_supervisor,dist.pre.invoice.cancel.wizard SUP,model_dist_pre_invoice_cancel_wizard,group_dist_supervisor,1,1,1,1
+access_dist_collection_cancel_wizard_admin,dist.collection.cancel.wizard ADM,model_dist_collection_cancel_wizard,group_dist_admin,1,1,1,1
+access_dist_collection_cancel_wizard_supervisor,dist.collection.cancel.wizard SUP,model_dist_collection_cancel_wizard,group_dist_supervisor,1,1,1,1
+access_dist_cash_approve_wizard_admin,dist.cash.approve.wizard ADM,model_dist_cash_approve_wizard,group_dist_admin,1,1,1,1
+access_dist_cash_approve_wizard_supervisor,dist.cash.approve.wizard SUP,model_dist_cash_approve_wizard,group_dist_supervisor,1,1,1,1
+access_dist_report_daily_stock_read,dist.report.daily.stock READ,model_dist_report_daily_stock,group_dist_read,1,0,0,0
+access_dist_report_van_stock_adm,dist.report.van.stock ADM,model_dist_report_van_stock,group_dist_admin,1,0,0,0
+access_dist_report_van_stock_sup,dist.report.van.stock SUP,model_dist_report_van_stock,group_dist_supervisor,1,0,0,0
+access_dist_report_van_stock_whk,dist.report.van.stock WHK,model_dist_report_van_stock,group_dist_keeper,1,0,0,0
+access_dist_report_van_stock_aud,dist.report.van.stock AUD,model_dist_report_van_stock,group_dist_auditor,1,0,0,0
+access_dist_report_retailer_aging_adm,dist.report.retailer.aging ADM,model_dist_report_retailer_aging,group_dist_admin,1,0,0,0
+access_dist_report_retailer_aging_sup,dist.report.retailer.aging SUP,model_dist_report_retailer_aging,group_dist_supervisor,1,0,0,0
+access_dist_report_retailer_aging_csh,dist.report.retailer.aging CSH,model_dist_report_retailer_aging,group_dist_cashier,1,0,0,0
+access_dist_report_retailer_aging_acc,dist.report.retailer.aging ACC,model_dist_report_retailer_aging,group_dist_accountant,1,0,0,0
+access_dist_report_retailer_aging_aud,dist.report.retailer.aging AUD,model_dist_report_retailer_aging,group_dist_auditor,1,0,0,0
+access_dist_report_sales_adm,dist.report.sales ADM,model_dist_report_sales,group_dist_admin,1,0,0,0
+access_dist_report_sales_sup,dist.report.sales SUP,model_dist_report_sales,group_dist_supervisor,1,0,0,0
+access_dist_report_sales_acc,dist.report.sales ACC,model_dist_report_sales,group_dist_accountant,1,0,0,0
+access_dist_report_sales_aud,dist.report.sales AUD,model_dist_report_sales,group_dist_auditor,1,0,0,0
+access_dist_report_damaged_adm,dist.report.damaged ADM,model_dist_report_damaged,group_dist_admin,1,0,0,0
+access_dist_report_damaged_sup,dist.report.damaged SUP,model_dist_report_damaged,group_dist_supervisor,1,0,0,0
+access_dist_report_damaged_whk,dist.report.damaged WHK,model_dist_report_damaged,group_dist_keeper,1,0,0,0
+access_dist_report_damaged_acc,dist.report.damaged ACC,model_dist_report_damaged,group_dist_accountant,1,0,0,0
+access_dist_report_damaged_aud,dist.report.damaged AUD,model_dist_report_damaged,group_dist_auditor,1,0,0,0
+access_dist_retailer_reject_wizard_admin,dist.retailer.reject.wizard ADM,model_dist_retailer_reject_wizard,group_dist_admin,1,1,1,1
+access_dist_retailer_reject_wizard_supervisor,dist.retailer.reject.wizard SUP,model_dist_retailer_reject_wizard,group_dist_supervisor,1,1,1,1
+access_dist_sync_log_admin,dist.sync.log ADM,model_dist_sync_log,group_dist_admin,1,1,0,0
+access_dist_sync_log_supervisor,dist.sync.log SUP,model_dist_sync_log,group_dist_supervisor,1,1,0,0
+access_dist_sync_log_keeper,dist.sync.log WHK,model_dist_sync_log,group_dist_keeper,1,0,0,0
+access_dist_sync_log_auditor,dist.sync.log AUD,model_dist_sync_log,group_dist_auditor,1,0,0,0
+access_dist_login_attempt_system,dist.login.attempt system,model_dist_login_attempt,base.group_system,1,0,0,0
+access_dist_device_release_wizard_admin,dist.device.release.wizard ADM,model_dist_device_release_wizard,group_dist_admin,1,1,1,1
+access_dist_start_closing_wizard_admin,dist.start.closing.wizard ADM,model_dist_start_closing_wizard,group_dist_admin,1,1,1,1
+access_dist_start_closing_wizard_supervisor,dist.start.closing.wizard SUP,model_dist_start_closing_wizard,group_dist_supervisor,1,1,1,1
+access_dist_start_closing_wizard_keeper,dist.start.closing.wizard WHK,model_dist_start_closing_wizard,group_dist_keeper,1,1,1,1
+access_dist_correction_wizard_admin,dist.correction.wizard ADM,model_dist_correction_wizard,group_dist_admin,1,1,1,1
+access_dist_correction_wizard_supervisor,dist.correction.wizard SUP,model_dist_correction_wizard,group_dist_supervisor,1,1,1,1
+access_dist_correction_wizard_keeper,dist.correction.wizard WHK,model_dist_correction_wizard,group_dist_keeper,1,1,1,1
+access_dist_correction_wizard_accountant,dist.correction.wizard ACC,model_dist_correction_wizard,group_dist_accountant,1,1,1,1

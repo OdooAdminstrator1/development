@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 8 (Part 10, Part 09 report menus): list, pivot and graph views with search filters by Business Day, date,
+     warehouse and distributor (RPT-07; standard export from the list), amounts in the distribution currency and
+     quantities in base UoM (RPT-08). -->
+<odoo>
+    <!-- RPT-01 Daily Distribution (stock part) -->
+    <record id="view_dist_report_daily_stock_tree" model="ir.ui.view">
+        <field name="name">dist.report.daily.stock.tree</field>
+        <field name="model">dist.report.daily.stock</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="business_day_id"/><field name="warehouse_id"/><field name="distributor_id"/>
+                <field name="vehicle_id" optional="hide"/><field name="product_id"/><field name="uom_id" optional="show"/>
+                <field name="opening_qty" sum="Total"/><field name="loaded_qty" sum="Total"/>
+                <field name="distributed_qty" sum="Total"/><field name="returned_qty" sum="Total"/>
+                <field name="damaged_qty" sum="Total"/><field name="count_adjustment_qty" sum="Total"/>
+                <field name="kept_qty" sum="Total"/><field name="difference_qty" sum="Total"/>
+                <field name="day_state" widget="badge" optional="show"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_report_daily_stock_pivot" model="ir.ui.view">
+        <field name="name">dist.report.daily.stock.pivot</field>
+        <field name="model">dist.report.daily.stock</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="distributor_id" type="row"/><field name="product_id" type="col"/>
+                <field name="distributed_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_dist_report_daily_stock_search" model="ir.ui.view">
+        <field name="name">dist.report.daily.stock.search</field>
+        <field name="model">dist.report.daily.stock</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="business_day_id"/><field name="warehouse_id"/><field name="distributor_id"/><field name="product_id"/>
+                <filter name="open_bd" string="Open Business Day" domain="[('business_day_id.state', '=', 'open')]"/>
+                <filter name="difference" string="Difference ≠ 0" domain="[('difference_qty', '!=', 0), ('difference_qty', '!=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter name="by_bd" string="Business Day" context="{'group_by': 'business_day_id'}"/>
+                    <filter name="by_wh" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="by_dist" string="Distributor" context="{'group_by': 'distributor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_report_daily_stock" model="ir.actions.act_window">
+        <field name="name">Daily Distribution</field>
+        <field name="res_model">dist.report.daily.stock</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="context">{'search_default_open_bd': 1}</field>
+    </record>
+
+    <!-- RPT-02 Van Stock -->
+    <record id="view_dist_report_van_stock_tree" model="ir.ui.view">
+        <field name="name">dist.report.van.stock.tree</field>
+        <field name="model">dist.report.van.stock</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="warehouse_id"/><field name="vehicle_id"/><field name="distributor_id"/><field name="product_id"/>
+                <field name="uom_id" optional="show"/>
+                <field name="on_hand_qty" sum="Total"/><field name="sold_not_transferred_qty" sum="Total"/>
+                <field name="available_qty" sum="Total"/>
+                <field name="cost_currency_id" column_invisible="1"/><field name="value" optional="show"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_report_van_stock_pivot" model="ir.ui.view">
+        <field name="name">dist.report.van.stock.pivot</field>
+        <field name="model">dist.report.van.stock</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="vehicle_id" type="row"/><field name="product_id" type="col"/>
+                <field name="available_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_dist_report_van_stock_search" model="ir.ui.view">
+        <field name="name">dist.report.van.stock.search</field>
+        <field name="model">dist.report.van.stock</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vehicle_id"/><field name="warehouse_id"/><field name="distributor_id"/><field name="product_id"/>
+                <group expand="0" string="Group by">
+                    <filter name="by_wh" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="by_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_report_van_stock" model="ir.actions.act_window">
+        <field name="name">Van Stock</field>
+        <field name="res_model">dist.report.van.stock</field>
+        <field name="view_mode">tree,pivot</field>
+    </record>
+
+    <!-- RPT-03 Cash Differences (on dist.distributor.day, Part 10 §10.4) -->
+    <record id="view_dist_report_cash_tree" model="ir.ui.view">
+        <field name="name">dist.distributor.day.cash.report.tree</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="business_day_id"/><field name="warehouse_id"/><field name="distributor_id"/>
+                <field name="state" widget="badge"/><field name="currency_id" column_invisible="1"/>
+                <field name="amount_expected" sum="Total"/><field name="amount_paid_at_sale" sum="Total"/>
+                <field name="amount_retailer_credit" sum="Total"/><field name="amount_handed" sum="Total"/>
+                <field name="amount_unexplained" sum="Total"/>
+                <field name="cash_reason_id"/><field name="cash_reason_note" optional="hide"/>
+                <field name="cash_approved_by_id"/><field name="cash_approved_on" optional="hide"/>
+                <field name="handover_payment_id" optional="show"
+                       groups="dist_van_sales.group_dist_cashier,dist_van_sales.group_dist_accountant,dist_van_sales.group_dist_auditor"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_report_cash_pivot" model="ir.ui.view">
+        <field name="name">dist.distributor.day.cash.report.pivot</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="distributor_id" type="row"/>
+                <field name="amount_expected" type="measure"/><field name="amount_handed" type="measure"/>
+                <field name="amount_unexplained" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_dist_report_cash_search" model="ir.ui.view">
+        <field name="name">dist.distributor.day.cash.report.search</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="business_day_id"/><field name="warehouse_id"/><field name="distributor_id"/>
+                <filter name="unexplained" string="Unexplained ≠ 0" domain="[('amount_unexplained', '!=', 0)]"/>
+                <filter name="pending" string="Pending" domain="[('state', '=', 'pending')]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_report_cash" model="ir.actions.act_window">
+        <field name="name">Cash Differences</field>
+        <field name="res_model">dist.distributor.day</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="domain">[('state', 'in', ('closing', 'pending', 'cleared', 'posted'))]</field>
+        <field name="search_view_id" ref="view_dist_report_cash_search"/>
+        <field name="context">{'create': False}</field>
+    </record>
+    <record id="action_dist_report_cash_tree" model="ir.actions.act_window.view">
+        <field name="sequence">1</field><field name="view_mode">tree</field>
+        <field name="view_id" ref="view_dist_report_cash_tree"/><field name="act_window_id" ref="action_dist_report_cash"/>
+    </record>
+    <record id="action_dist_report_cash_pivot" model="ir.actions.act_window.view">
+        <field name="sequence">2</field><field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_dist_report_cash_pivot"/><field name="act_window_id" ref="action_dist_report_cash"/>
+    </record>
+
+    <!-- RPT-04 Retailer Balances & Aging -->
+    <record id="view_dist_report_retailer_aging_tree" model="ir.ui.view">
+        <field name="name">dist.report.retailer.aging.tree</field>
+        <field name="model">dist.report.retailer.aging</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="retailer_id"/><field name="region_id"/><field name="distributor_id"/><field name="pre_invoice_id"/>
+                <field name="bd_date"/><field name="currency_id" column_invisible="1"/>
+                <field name="amount_total" sum="Total"/><field name="amount_paid_at_sale" sum="Total"/>
+                <field name="amount_collected" sum="Total"/><field name="amount_due" sum="Total"/>
+                <field name="age_days"/><field name="bucket"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_report_retailer_aging_pivot" model="ir.ui.view">
+        <field name="name">dist.report.retailer.aging.pivot</field>
+        <field name="model">dist.report.retailer.aging</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="retailer_id" type="row"/><field name="bucket" type="col"/>
+                <field name="amount_due" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_dist_report_retailer_aging_search" model="ir.ui.view">
+        <field name="name">dist.report.retailer.aging.search</field>
+        <field name="model">dist.report.retailer.aging</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="retailer_id"/><field name="business_day_id"/><field name="warehouse_id"/><field name="distributor_id"/>
+                <filter name="balance" string="Balance > 0" domain="[('amount_due', '>', 0)]"/>
+                <filter name="inactive_retailer" string="Retailer archived/rejected"
+                        domain="['|', ('retailer_active', '=', False), ('retailer_state', '=', 'rejected')]"/>
+                <filter name="bd_date" string="Business Day date" date="bd_date"/>
+                <group expand="0" string="Group by">
+                    <filter name="by_bucket" string="Bucket" context="{'group_by': 'bucket'}"/>
+                    <filter name="by_retailer" string="Retailer" context="{'group_by': 'retailer_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_report_retailer_aging" model="ir.actions.act_window">
+        <field name="name">Retailer Balances &amp; Aging</field>
+        <field name="res_model">dist.report.retailer.aging</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="context">{'search_default_balance': 1}</field>
+    </record>
+
+    <!-- RPT-05 Sales Analysis -->
+    <record id="view_dist_report_sales_tree" model="ir.ui.view">
+        <field name="name">dist.report.sales.tree</field>
+        <field name="model">dist.report.sales</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="date_sale"/><field name="business_day_id"/><field name="warehouse_id"/><field name="distributor_id"/>
+                <field name="region_id"/><field name="retailer_id"/><field name="pre_invoice_id"/><field name="product_id"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="qty_base" sum="Total"/><field name="amount" sum="Total"/><field name="amount_untaxed" sum="Total"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_report_sales_pivot" model="ir.ui.view">
+        <field name="name">dist.report.sales.pivot</field>
+        <field name="model">dist.report.sales</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="region_id" type="row"/><field name="date_sale" interval="month" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_dist_report_sales_graph" model="ir.ui.view">
+        <field name="name">dist.report.sales.graph</field>
+        <field name="model">dist.report.sales</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="distributor_id"/><field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_dist_report_sales_search" model="ir.ui.view">
+        <field name="name">dist.report.sales.search</field>
+        <field name="model">dist.report.sales</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="business_day_id"/><field name="warehouse_id"/><field name="distributor_id"/><field name="region_id"/>
+                <field name="retailer_id"/><field name="product_id"/>
+                <filter name="this_month" string="Current month"
+                        domain="[('date_sale', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="date_sale" string="Sale date" date="date_sale"/>
+                <group expand="0" string="Group by">
+                    <filter name="by_region" string="Region" context="{'group_by': 'region_id'}"/>
+                    <filter name="by_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="by_categ" string="Product category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="by_packaging" string="Packaging used" context="{'group_by': 'packaging_used'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_report_sales" model="ir.actions.act_window">
+        <field name="name">Sales Analysis</field>
+        <field name="res_model">dist.report.sales</field>
+        <field name="view_mode">pivot,graph,tree</field>
+        <field name="context">{'search_default_this_month': 1}</field>
+    </record>
+
+    <!-- RPT-06 Damaged / Lost -->
+    <record id="view_dist_report_damaged_tree" model="ir.ui.view">
+        <field name="name">dist.report.damaged.tree</field>
+        <field name="model">dist.report.damaged</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="date"/><field name="business_day_id"/><field name="warehouse_id"/><field name="vehicle_id"/>
+                <field name="distributor_id"/><field name="product_id"/><field name="qty" sum="Total"/><field name="uom_id"/>
+                <field name="reason_ids" widget="many2many_tags"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="value" sum="Total" invisible="value_state != 'recorded'"/>
+                <field name="value_state" widget="badge" decoration-warning="value_state == 'unavailable'"/>
+                <field name="prepared_by_id"/><field name="validated_by_id"/>
+                <field name="scrap_id" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_dist_report_damaged_pivot" model="ir.ui.view">
+        <field name="name">dist.report.damaged.pivot</field>
+        <field name="model">dist.report.damaged</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="reason_id" type="row"/><field name="date" interval="month" type="col"/>
+                <field name="qty" type="measure"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_dist_report_damaged_search" model="ir.ui.view">
+        <field name="name">dist.report.damaged.search</field>
+        <field name="model">dist.report.damaged</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="business_day_id"/><field name="warehouse_id"/><field name="distributor_id"/><field name="vehicle_id"/>
+                <field name="product_id"/><field name="reason_id"/>
+                <filter name="value_unavailable" string="Value unavailable" domain="[('value_state', '=', 'unavailable')]"/>
+                <filter name="this_month" string="Current month"
+                        domain="[('date', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="date" string="Date" date="date"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_dist_report_damaged" model="ir.actions.act_window">
+        <field name="name">Damaged / Lost</field>
+        <field name="res_model">dist.report.damaged</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="context">{'search_default_this_month': 1}</field>
+    </record>
+
+    <!-- RPT-01 PDF (Part 10 §10.2): one page per warehouse, RTL for right-to-left languages, printable from the BD -->
+    <record id="action_report_daily_distribution" model="ir.actions.report">
+        <field name="name">Daily Distribution Report</field>
+        <field name="model">dist.business.day</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dist_van_sales.report_daily_distribution</field>
+        <field name="report_file">dist_van_sales.report_daily_distribution</field>
+        <field name="print_report_name">'Daily distribution - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_dist_business_day"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_daily_distribution">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="bd">
+                <t t-set="sections" t-value="bd._dist_daily_report_sections()"/>
+                <t t-foreach="sections" t-as="section">
+                    <t t-call="web.external_layout">
+                        <t t-set="o" t-value="bd"/>
+                        <div class="page" t-att-dir="section['direction']">
+                            <h3>Daily Distribution Report — <span t-esc="bd.name"/> — <span t-esc="section['warehouse'].display_name"/></h3>
+                            <h5>Stock</h5>
+                            <table class="table table-sm o_main_table">
+                                <thead><tr>
+                                    <th>Distributor</th><th>Product</th><th class="text-end">Opening</th><th class="text-end">Loaded</th>
+                                    <th class="text-end">Distributed</th><th class="text-end">Returned</th><th class="text-end">Damaged/Lost</th>
+                                    <th class="text-end">Count adjustment</th><th class="text-end">Kept</th><th class="text-end">Difference</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="section['stock']" t-as="row">
+                                        <td t-esc="row.distributor_id.display_name"/><td t-esc="row.product_id.display_name"/>
+                                        <td class="text-end" t-esc="row.opening_qty"/><td class="text-end" t-esc="row.loaded_qty"/>
+                                        <td class="text-end" t-esc="row.distributed_qty"/><td class="text-end" t-esc="row.returned_qty"/>
+                                        <td class="text-end" t-esc="row.damaged_qty"/><td class="text-end" t-esc="row.count_adjustment_qty"/>
+                                        <td class="text-end" t-esc="row.kept_qty if row.day_state in ('cleared', 'posted') or row.kept_qty else ''"/>
+                                        <td class="text-end" t-esc="row.difference_qty if row.kept_qty or row.day_state in ('cleared', 'posted') else ''"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <h5>Cash</h5>
+                            <table class="table table-sm o_main_table">
+                                <thead><tr>
+                                    <th>Distributor</th><th class="text-end">Expected</th><th class="text-end">Paid at sale</th>
+                                    <th class="text-end">Retailer credit</th><th class="text-end">Handed</th><th class="text-end">Unexplained</th>
+                                    <th>Reason</th><th>Approved by</th><th>State</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="section['days']" t-as="day">
+                                        <td t-esc="day.distributor_id.display_name"/>
+                                        <td class="text-end" t-esc="day.amount_expected" t-options="{'widget': 'monetary', 'display_currency': day.currency_id}"/>
+                                        <td class="text-end" t-esc="day.amount_paid_at_sale" t-options="{'widget': 'monetary', 'display_currency': day.currency_id}"/>
+                                        <td class="text-end" t-esc="day.amount_retailer_credit" t-options="{'widget': 'monetary', 'display_currency': day.currency_id}"/>
+                                        <td class="text-end" t-esc="day.amount_handed" t-options="{'widget': 'monetary', 'display_currency': day.currency_id}"/>
+                                        <td class="text-end" t-esc="day.amount_unexplained" t-options="{'widget': 'monetary', 'display_currency': day.currency_id}"/>
+                                        <td t-esc="day.cash_reason_id.display_name or ''"/><td t-esc="day.cash_approved_by_id.display_name or ''"/>
+                                        <td t-esc="dict(day._fields['state']._description_selection(day.env)).get(day.state)"/>
+                                    </tr>
+                                    <tr class="fw-bold">
+                                        <td>Total</td>
+                                        <td class="text-end" t-esc="section['totals']['expected']" t-options="{'widget': 'monetary', 'display_currency': section['currency']}"/>
+                                        <td class="text-end" t-esc="section['totals']['paid']" t-options="{'widget': 'monetary', 'display_currency': section['currency']}"/>
+                                        <td class="text-end" t-esc="section['totals']['credit']" t-options="{'widget': 'monetary', 'display_currency': section['currency']}"/>
+                                        <td class="text-end" t-esc="section['totals']['handed']" t-options="{'widget': 'monetary', 'display_currency': section['currency']}"/>
+                                        <td class="text-end" t-esc="section['totals']['unexplained']" t-options="{'widget': 'monetary', 'display_currency': section['currency']}"/>
+                                        <td colspan="3"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p>Later collections registered on this Business Day:
+                                <t t-foreach="section['collections']" t-as="c"><span t-esc="c[0]"/>: <span t-esc="c[1]" t-options="{'widget': 'monetary', 'display_currency': section['currency']}"/>; </t>
+                            </p>
+                            <table class="table table-borderless mt-5">
+                                <tr><td>Warehouse Keeper: ________</td><td>Cashier: ________</td><td>Supervisor: ________</td><td>Auditor: ________</td></tr>
+                            </table>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

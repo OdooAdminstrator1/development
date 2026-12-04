@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part 08 §8.1 groups (L-GRP-*, SEC-R1/R3) and §8.3 record rules applicable in Step 1
+     (RR-01, RR-04d, RR-05, RR-05r for dist.warehouse.config). DEC-101 D3/D4. -->
+<odoo>
+    <!-- FR-SEC-01: the groups and record rules of Part 08 §8.1–§8.3, exactly (TestSecurityConformance). -->
+    <record id="module_category_distribution" model="ir.module.category">
+        <field name="name">Distribution</field>
+        <field name="description">Van / route sales distribution</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="group_dist_read" model="res.groups">
+        <field name="name">Distribution: Read (technical base)</field>
+        <field name="category_id" ref="module_category_distribution"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Technical base of every backend distribution role. Grants read only where every backend role has read access (DEC-101 D3).</field>
+    </record>
+    <record id="group_dist_auditor" model="res.groups">
+        <field name="name">Auditor</field>
+        <field name="category_id" ref="module_category_distribution"/>
+        <field name="implied_ids" eval="[(4, ref('group_dist_read')), (4, ref('account.group_account_readonly'))]"/>
+    </record>
+    <record id="group_dist_keeper" model="res.groups">
+        <field name="name">Warehouse Keeper</field>
+        <field name="category_id" ref="module_category_distribution"/>
+        <field name="implied_ids" eval="[(4, ref('group_dist_read')), (4, ref('stock.group_stock_user'))]"/>
+    </record>
+    <record id="group_dist_cashier" model="res.groups">
+        <field name="name">Cashier</field>
+        <field name="category_id" ref="module_category_distribution"/>
+        <field name="implied_ids" eval="[(4, ref('group_dist_read')), (4, ref('account.group_account_invoice'))]"/>
+    </record>
+    <record id="group_dist_accountant" model="res.groups">
+        <field name="name">Accountant</field>
+        <field name="category_id" ref="module_category_distribution"/>
+        <field name="implied_ids" eval="[(4, ref('group_dist_read')), (4, ref('account.group_account_user')), (4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+    </record>
+    <record id="group_dist_supervisor" model="res.groups">
+        <field name="name">Supervisor</field>
+        <field name="category_id" ref="module_category_distribution"/>
+        <field name="implied_ids" eval="[(4, ref('group_dist_read')), (4, ref('stock.group_stock_user')), (4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+    </record>
+    <!-- SEC-R1: ADM does not imply Cashier or Accountant. -->
+    <record id="group_dist_admin" model="res.groups">
+        <field name="name">Distribution Admin</field>
+        <field name="category_id" ref="module_category_distribution"/>
+        <field name="implied_ids" eval="[(4, ref('group_dist_supervisor')), (4, ref('group_dist_keeper'))]"/>
+    </record>
+    <!-- SEC-R4 / FR-SEC-03: assigned with base.group_portal only; never base.group_user. -->
+    <record id="group_dist_distributor" model="res.groups">
+        <field name="name">Distributor</field>
+        <field name="category_id" ref="module_category_distribution"/>
+        <field name="comment">Portal users of the distributor mobile app. Assign together with the Portal user type only.</field>
+    </record>
+
+    <!-- RR-01: company isolation for dist.* models with company_id -->
+    <record id="rule_dist_warehouse_config_company" model="ir.rule">
+        <field name="name">RR-01 Distribution warehouse configuration: multi-company</field>
+        <field name="model_id" ref="model_dist_warehouse_config"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <!-- RR-04d: WHK, CSH, SUP scoped to allowed warehouses (all operations) -->
+    <record id="rule_dist_warehouse_config_scoped" model="ir.rule">
+        <field name="name">RR-04d Distribution warehouse configuration: allowed warehouses</field>
+        <field name="model_id" ref="model_dist_warehouse_config"/>
+        <field name="groups" eval="[(4, ref('group_dist_keeper')), (4, ref('group_dist_cashier')), (4, ref('group_dist_supervisor'))]"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+    </record>
+    <!-- RR-05: ADM, ACC unscoped (all operations; ACL still applies) -->
+    <record id="rule_dist_warehouse_config_unscoped" model="ir.rule">
+        <field name="name">RR-05 Distribution warehouse configuration: all warehouses (ADM, ACC)</field>
+        <field name="model_id" ref="model_dist_warehouse_config"/>
+        <field name="groups" eval="[(4, ref('group_dist_admin')), (4, ref('group_dist_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <!-- RR-05r: AUD widens reading only (DEC-101 D4) -->
+    <record id="rule_dist_warehouse_config_audit_read" model="ir.rule">
+        <field name="name">RR-05r Distribution warehouse configuration: read all warehouses (AUD)</field>
+        <field name="model_id" ref="model_dist_warehouse_config"/>
+        <field name="groups" eval="[(4, ref('group_dist_auditor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Step 2 (master data) record rules: RR-01, RR-02a/c/d/e, RR-03 (read), RR-04b/c, RR-05/RR-05r -->
+    <record id="rule_dist_region_company" model="ir.rule">
+        <field name="name">RR-01 Distribution region: multi-company</field>
+        <field name="model_id" ref="model_dist_region"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_retailer_company" model="ir.rule">
+        <field name="name">RR-01 Distribution retailer: multi-company</field>
+        <field name="model_id" ref="model_dist_retailer"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_distributor_company" model="ir.rule">
+        <field name="name">RR-01 Distribution distributor: multi-company</field>
+        <field name="model_id" ref="model_dist_distributor"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_vehicle_company" model="ir.rule">
+        <field name="name">RR-01 Distribution vehicle: multi-company</field>
+        <field name="model_id" ref="model_dist_vehicle"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_assignment_history_company" model="ir.rule">
+        <field name="name">RR-01 Distribution assignment history: multi-company</field>
+        <field name="model_id" ref="model_dist_assignment_history"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_load_template_company" model="ir.rule">
+        <field name="name">RR-01 Distribution load template: multi-company</field>
+        <field name="model_id" ref="model_dist_load_template"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_load_template_line_company" model="ir.rule">
+        <field name="name">RR-01 Distribution load template line: multi-company</field>
+        <field name="model_id" ref="model_dist_load_template_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_device_company" model="ir.rule">
+        <field name="name">RR-01 Distribution device: multi-company</field>
+        <field name="model_id" ref="model_dist_device"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_sync_log_company" model="ir.rule">
+        <field name="name">RR-01 Distribution sync log: multi-company</field>
+        <field name="model_id" ref="model_dist_sync_log"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_cash_reason_company" model="ir.rule">
+        <field name="name">RR-01 Distribution cash reason: multi-company</field>
+        <field name="model_id" ref="model_dist_cash_reason"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_cancel_reason_company" model="ir.rule">
+        <field name="name">RR-01 Distribution cancel reason: multi-company</field>
+        <field name="model_id" ref="model_dist_cancel_reason"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_distributor_dst" model="ir.rule">
+        <field name="name">RR-02a Distributor: own record</field>
+        <field name="model_id" ref="model_dist_distributor"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_dist_vehicle_dst" model="ir.rule">
+        <field name="name">RR-02c Vehicle: own vehicle</field>
+        <field name="model_id" ref="model_dist_vehicle"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('distributor_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_device_dst" model="ir.rule">
+        <field name="name">RR-02d Device: own devices</field>
+        <field name="model_id" ref="model_dist_device"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('distributor_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_region_dst" model="ir.rule">
+        <field name="name">RR-02e Region: own region</field>
+        <field name="model_id" ref="model_dist_region"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('id', 'in', user.dist_distributor_ids.region_id.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_retailer_dst" model="ir.rule">
+        <field name="name">RR-03 Retailer: own region and own proposals (read; create with Step 7)</field>
+        <field name="model_id" ref="model_dist_retailer"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">['|', ('region_id', 'in', user.dist_distributor_ids.region_id.ids), '&amp;', ('created_by_distributor_id.user_id', '=', user.id), ('approval_state', '=', 'to_approve')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_vehicle_scoped" model="ir.rule">
+        <field name="name">RR-04b Vehicle: allowed warehouses</field>
+        <field name="model_id" ref="model_dist_vehicle"/>
+        <field name="groups" eval="[(4, ref('group_dist_keeper')), (4, ref('group_dist_cashier')), (4, ref('group_dist_supervisor'))]"/>
+        <field name="domain_force">[('home_warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+    </record>
+    <record id="rule_dist_distributor_scoped" model="ir.rule">
+        <field name="name">RR-04c Distributor: allowed warehouses or no vehicle</field>
+        <field name="model_id" ref="model_dist_distributor"/>
+        <field name="groups" eval="[(4, ref('group_dist_keeper')), (4, ref('group_dist_cashier')), (4, ref('group_dist_supervisor'))]"/>
+        <field name="domain_force">['|', ('vehicle_id', '=', False), ('home_warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+    </record>
+    <record id="rule_dist_vehicle_unscoped" model="ir.rule">
+        <field name="name">RR-05 Vehicle: all warehouses (ADM, ACC)</field>
+        <field name="model_id" ref="model_dist_vehicle"/>
+        <field name="groups" eval="[(4, ref('group_dist_admin')), (4, ref('group_dist_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <!-- SEC-R2: AUD reads module records without writing -->
+    <record id="rule_dist_vehicle_audit_read" model="ir.rule">
+        <field name="name">RR-05r Vehicle: read all warehouses (AUD)</field>
+        <field name="model_id" ref="model_dist_vehicle"/>
+        <field name="groups" eval="[(4, ref('group_dist_auditor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_distributor_unscoped" model="ir.rule">
+        <field name="name">RR-05 Distributor: all warehouses (ADM, ACC)</field>
+        <field name="model_id" ref="model_dist_distributor"/>
+        <field name="groups" eval="[(4, ref('group_dist_admin')), (4, ref('group_dist_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_dist_distributor_audit_read" model="ir.rule">
+        <field name="name">RR-05r Distributor: read all warehouses (AUD)</field>
+        <field name="model_id" ref="model_dist_distributor"/>
+        <field name="groups" eval="[(4, ref('group_dist_auditor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Step 3 record rules: RR-01, RR-04a, RR-05/RR-05r, RR-02b -->
+    <record id="rule_dist_company_state_company" model="ir.rule">
+        <field name="name">RR-01 Distribution company coordination: multi-company (read/write)</field>
+        <field name="model_id" ref="model_dist_company_state"/>
+        <field name="global" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_business_day_company" model="ir.rule">
+        <field name="name">RR-01 Distribution business day: multi-company</field>
+        <field name="model_id" ref="model_dist_business_day"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_distributor_day_company" model="ir.rule">
+        <field name="name">RR-01 Distribution distributor-day: multi-company</field>
+        <field name="model_id" ref="model_dist_distributor_day"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_distributor_day_line_company" model="ir.rule">
+        <field name="name">RR-01 Distribution distributor-day line: multi-company</field>
+        <field name="model_id" ref="model_dist_distributor_day_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_scrap_reason_company" model="ir.rule">
+        <field name="name">RR-01 Distribution scrap reason: multi-company</field>
+        <field name="model_id" ref="model_dist_scrap_reason"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_distributor_day_scoped" model="ir.rule">
+        <field name="name">RR-04a Distributor-day: allowed warehouses</field>
+        <field name="model_id" ref="model_dist_distributor_day"/>
+        <field name="groups" eval="[(4, ref('group_dist_keeper')), (4, ref('group_dist_cashier')), (4, ref('group_dist_supervisor'))]"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+    </record>
+    <record id="rule_dist_distributor_day_unscoped" model="ir.rule">
+        <field name="name">RR-05 Distributor-day: all warehouses (ADM, ACC)</field>
+        <field name="model_id" ref="model_dist_distributor_day"/>
+        <field name="groups" eval="[(4, ref('group_dist_admin')), (4, ref('group_dist_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_dist_distributor_day_audit_read" model="ir.rule">
+        <field name="name">RR-05r Distributor-day: read all warehouses (AUD)</field>
+        <field name="model_id" ref="model_dist_distributor_day"/>
+        <field name="groups" eval="[(4, ref('group_dist_auditor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_distributor_day_line_scoped" model="ir.rule">
+        <field name="name">RR-04a Distributor-day line: allowed warehouses</field>
+        <field name="model_id" ref="model_dist_distributor_day_line"/>
+        <field name="groups" eval="[(4, ref('group_dist_keeper')), (4, ref('group_dist_cashier')), (4, ref('group_dist_supervisor'))]"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+    </record>
+    <record id="rule_dist_distributor_day_line_unscoped" model="ir.rule">
+        <field name="name">RR-05 Distributor-day line: all warehouses (ADM, ACC)</field>
+        <field name="model_id" ref="model_dist_distributor_day_line"/>
+        <field name="groups" eval="[(4, ref('group_dist_admin')), (4, ref('group_dist_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_dist_distributor_day_line_audit_read" model="ir.rule">
+        <field name="name">RR-05r Distributor-day line: read all warehouses (AUD)</field>
+        <field name="model_id" ref="model_dist_distributor_day_line"/>
+        <field name="groups" eval="[(4, ref('group_dist_auditor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_distributor_day_dst" model="ir.rule">
+        <field name="name">RR-02b Distributor-day: own days</field>
+        <field name="model_id" ref="model_dist_distributor_day"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('distributor_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_dist_distributor_day_line_dst" model="ir.rule">
+        <field name="name">RR-02b Distributor-day line: own days</field>
+        <field name="model_id" ref="model_dist_distributor_day_line"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('distributor_day_id.distributor_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_dist_pre_invoice_company" model="ir.rule">
+        <field name="name">RR-01 Pre-invoice: multi-company</field>
+        <field name="model_id" ref="model_dist_pre_invoice"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_pre_invoice_warehouse" model="ir.rule">
+        <field name="name">RR-04a Pre-invoice: allowed warehouses (WHK, CSH, SUP)</field>
+        <field name="model_id" ref="model_dist_pre_invoice"/>
+        <field name="groups" eval="[(4, ref('group_dist_keeper')), (4, ref('group_dist_cashier')), (4, ref('group_dist_supervisor'))]"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+    </record>
+    <record id="rule_dist_pre_invoice_unscoped" model="ir.rule">
+        <field name="name">RR-05 Pre-invoice: all warehouses (ADM, ACC)</field>
+        <field name="model_id" ref="model_dist_pre_invoice"/>
+        <field name="groups" eval="[(4, ref('group_dist_admin')), (4, ref('group_dist_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_dist_pre_invoice_audit_read" model="ir.rule">
+        <field name="name">RR-05r Pre-invoice: read all warehouses (AUD)</field>
+        <field name="model_id" ref="model_dist_pre_invoice"/>
+        <field name="groups" eval="[(4, ref('group_dist_auditor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_pre_invoice_dst" model="ir.rule">
+        <field name="name">RR-02b Pre-invoice: own documents</field>
+        <field name="model_id" ref="model_dist_pre_invoice"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('distributor_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_dist_pre_invoice_line_company" model="ir.rule">
+        <field name="name">RR-01 Pre-invoice line: multi-company</field>
+        <field name="model_id" ref="model_dist_pre_invoice_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_pre_invoice_line_warehouse" model="ir.rule">
+        <field name="name">RR-04a Pre-invoice line: allowed warehouses (WHK, CSH, SUP)</field>
+        <field name="model_id" ref="model_dist_pre_invoice_line"/>
+        <field name="groups" eval="[(4, ref('group_dist_keeper')), (4, ref('group_dist_cashier')), (4, ref('group_dist_supervisor'))]"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+    </record>
+    <record id="rule_dist_pre_invoice_line_unscoped" model="ir.rule">
+        <field name="name">RR-05 Pre-invoice line: all warehouses (ADM, ACC)</field>
+        <field name="model_id" ref="model_dist_pre_invoice_line"/>
+        <field name="groups" eval="[(4, ref('group_dist_admin')), (4, ref('group_dist_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_dist_pre_invoice_line_audit_read" model="ir.rule">
+        <field name="name">RR-05r Pre-invoice line: read all warehouses (AUD)</field>
+        <field name="model_id" ref="model_dist_pre_invoice_line"/>
+        <field name="groups" eval="[(4, ref('group_dist_auditor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_pre_invoice_line_dst" model="ir.rule">
+        <field name="name">RR-02b Pre-invoice line: own documents</field>
+        <field name="model_id" ref="model_dist_pre_invoice_line"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('pre_invoice_id.distributor_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_dist_collection_company" model="ir.rule">
+        <field name="name">RR-01 Collection: multi-company</field>
+        <field name="model_id" ref="model_dist_collection"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dist_collection_warehouse" model="ir.rule">
+        <field name="name">RR-04a Collection: allowed warehouses (WHK, CSH, SUP)</field>
+        <field name="model_id" ref="model_dist_collection"/>
+        <field name="groups" eval="[(4, ref('group_dist_keeper')), (4, ref('group_dist_cashier')), (4, ref('group_dist_supervisor'))]"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+    </record>
+    <record id="rule_dist_collection_unscoped" model="ir.rule">
+        <field name="name">RR-05 Collection: all warehouses (ADM, ACC)</field>
+        <field name="model_id" ref="model_dist_collection"/>
+        <field name="groups" eval="[(4, ref('group_dist_admin')), (4, ref('group_dist_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_dist_collection_audit_read" model="ir.rule">
+        <field name="name">RR-05r Collection: read all warehouses (AUD)</field>
+        <field name="model_id" ref="model_dist_collection"/>
+        <field name="groups" eval="[(4, ref('group_dist_auditor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_dist_collection_dst" model="ir.rule">
+        <field name="name">RR-02b Collection: own documents</field>
+        <field name="model_id" ref="model_dist_collection"/>
+        <field name="groups" eval="[(4, ref('group_dist_distributor'))]"/>
+        <field name="domain_force">[('distributor_id.user_id', '=', user.id)]</field>
+    </record>
+    <!-- RR-04f-r / RR-04f-w (Step 5): global rules narrowing distribution payments to allowed warehouses
+         for scoped roles; trivially true for unscoped users and non-distribution payments. -->
+    <record id="rule_account_payment_dist_read" model="ir.rule">
+        <field name="name">RR-04f-r Distribution payment: allowed warehouses (read)</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.dist_scoped_read else ['|', ('dist_payment_kind', '=', False), ('dist_warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_account_payment_dist_write" model="ir.rule">
+        <field name="name">RR-04f-w Distribution payment: allowed warehouses (write)</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.dist_scoped_write else ['|', ('dist_payment_kind', '=', False), ('dist_warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

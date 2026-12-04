@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 5: L-VIEW-20 (distribution group on the standard payment form), FR-CSH-09 / L-MENU-07
+     (Distribution Payments). Readers of payments need standard accounting read rights (P-S5-00). -->
+<odoo>
+    <record id="view_account_payment_form_dist" model="ir.ui.view">
+        <field name="name">account.payment.form.dist</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main_group']" position="after">
+                <field name="dist_is_dist_customer" invisible="1"/>
+                <group name="dist_group" string="Distribution" invisible="not dist_payment_kind and not dist_is_dist_customer">
+                    <group>
+                        <field name="dist_payment_kind" readonly="state != 'draft'" required="dist_is_dist_customer"/>
+                        <field name="dist_distributor_id" readonly="state != 'draft'" options="{'no_create': True}" required="dist_is_dist_customer"/>
+                        <field name="dist_business_day_id" readonly="state != 'draft'" options="{'no_create': True}" required="dist_is_dist_customer"/>
+                    </group>
+                    <group>
+                        <field name="dist_distributor_day_id"/>
+                        <field name="dist_warehouse_id"/>
+                    </group>
+                </group>
+                <field name="dist_collection_ids" invisible="dist_payment_kind != 'later_collection'"
+                       readonly="state != 'draft'" options="{'no_create': True}"
+                       domain="[('state', '=', 'synced'), ('distributor_id', '=', dist_distributor_id), ('business_day_id', '=', dist_business_day_id)]">
+                    <tree><field name="name"/><field name="pre_invoice_id"/><field name="retailer_id"/><field name="original_business_day_id"/><field name="amount" sum="Total"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="True"/></tree>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_payment_search_dist" model="ir.ui.view">
+        <field name="name">account.payment.search.dist</field>
+        <field name="model">account.payment</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="dist_distributor_id"/>
+                <field name="dist_business_day_id"/>
+                <separator/>
+                <filter name="kind_handover" string="Cash handovers" domain="[('dist_payment_kind', '=', 'day_handover')]"/>
+                <filter name="kind_later" string="Later collections" domain="[('dist_payment_kind', '=', 'later_collection')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_kind" string="Kind" context="{'group_by': 'dist_payment_kind'}"/>
+                    <filter name="group_bd" string="Business Day" context="{'group_by': 'dist_business_day_id'}"/>
+                    <filter name="group_distributor" string="Distributor" context="{'group_by': 'dist_distributor_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_dist_payment" model="ir.actions.act_window">
+        <field name="name">Distribution Payments</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('dist_payment_kind', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="search_view_id" ref="view_account_payment_search_dist"/>
+    </record>
+</odoo>

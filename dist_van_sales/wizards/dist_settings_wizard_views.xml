@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR-SET-01 (DEC-101 D1): Distribution › Configuration › Settings screen for ADM. -->
+<odoo>
+    <record id="view_dist_settings_wizard_form" model="ir.ui.view">
+        <field name="name">dist.settings.wizard.form</field>
+        <field name="model">dist.settings.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Distribution Settings">
+                <group>
+                    <group string="Prices and customer">
+                        <field name="company_id" options="{'no_open': True}"/>
+                        <field name="dist_pricelist_id" domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
+                        <field name="currency_id"/>
+                        <field name="dist_customer_id" domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
+                        <field name="dist_sales_tax_id" domain="[('type_tax_use', '=', 'sale'), ('price_include', '=', True), ('company_id', '=', company_id)]"/>
+                        <field name="dist_cash_journal_id" domain="[('type', '=', 'cash'), ('company_id', '=', company_id)]"/>
+                    </group>
+                    <group string="Operations">
+                        <field name="dist_retailer_creation_mode" widget="radio"/>
+                        <field name="dist_unsynced_warning_hours"/>
+                        <field name="dist_max_open_days"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dist_settings_wizard" model="ir.actions.act_window">
+        <field name="name">Distribution Settings</field>
+        <field name="res_model">dist.settings.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="groups_id" eval="[(4, ref('group_dist_admin'))]"/>
+    </record>
+</odoo>

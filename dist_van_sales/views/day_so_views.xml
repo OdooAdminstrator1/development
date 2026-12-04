@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 6 (assignment 21): Day Sales Orders (L-VIEW-19, L-MENU-06), Business Day header and smart buttons
+     (FR-BD-06/07, Part 09), distributor-day Day SO button, payment X-22. Payment references stay visible only to
+     accounting readers (CSH, ACC, AUD; owner decision 2026-11-20). -->
+<odoo>
+    <record id="view_sale_order_form_dist" model="ir.ui.view">
+        <field name="name">sale.order.form.dist</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0" role="status" invisible="not dist_is_day_so">
+                    Day Sales Order – lines are locked
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="dist_is_day_so" invisible="1"/>
+                <button name="action_dist_open_business_day" type="object" class="oe_stat_button" icon="fa-calendar"
+                        string="Business Day" invisible="not dist_is_day_so"/>
+                <button name="action_dist_open_distributor_days" type="object" class="oe_stat_button" icon="fa-truck"
+                        string="Distributor-days" invisible="not dist_is_day_so"/>
+                <button name="action_dist_open_sold_transfers" type="object" class="oe_stat_button" icon="fa-exchange"
+                        invisible="not dist_is_day_so">
+                    <field name="dist_sold_transfer_count" widget="statinfo" string="Van transfers"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="dist_business_day_id" invisible="not dist_business_day_id"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="readonly">dist_is_day_so or state == 'cancel' or locked</attribute>
+            </xpath>
+            <!-- SM-06-G3 (DEC-115 D-14): the Day SO header is locked; ordinary SOs keep the standard expressions -->
+            <xpath expr="//group[@name='partner_details']/field[@name='partner_id']" position="attributes">
+                <attribute name="readonly">dist_is_day_so or state in ['cancel', 'sale']</attribute>
+            </xpath>
+            <xpath expr="//field[@name='pricelist_id'][@options]" position="attributes">
+                <attribute name="readonly">dist_is_day_so or state in ['cancel', 'sale']</attribute>
+            </xpath>
+            <xpath expr="//field[@name='company_id'][@groups='base.group_multi_company'][@options]" position="attributes">
+                <attribute name="readonly">dist_is_day_so</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_form_dist_stock" model="ir.ui.view">
+        <field name="name">sale.order.form.dist.stock</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='warehouse_id'][@groups='stock.group_stock_multi_warehouses']" position="attributes">
+                <attribute name="readonly">dist_is_day_so or state == 'sale'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_dist_day_so" model="ir.actions.act_window">
+        <field name="name">Day Sales Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('dist_is_day_so', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="view_dist_business_day_form_day_so" model="ir.ui.view">
+        <field name="name">dist.business.day.form.day.so</field>
+        <field name="model">dist.business.day</field>
+        <field name="inherit_id" ref="view_dist_business_day_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <!-- FR-BD-07: Create Day SO on the open BD for SUP and ADM -->
+                <button name="action_create_day_so" type="object" string="Create Day SO" class="btn-primary"
+                        invisible="state != 'open'" groups="dist_van_sales.group_dist_supervisor"/>
+                <button name="action_close" type="object" string="Close" invisible="state != 'open'"
+                        groups="dist_van_sales.group_dist_supervisor"
+                        confirm="Close this Business Day? Its records become read-only."/>
+            </xpath>
+            <!-- L-VIEW-02: notebook Distributor Days (inline list with state badges) and Day SOs -->
+            <xpath expr="//sheet/field[@name='distributor_day_ids']" position="replace">
+                <notebook>
+                    <page string="Distributor Days" name="distributor_days">
+                        <field name="distributor_day_ids" readonly="1">
+                            <tree><field name="name"/><field name="distributor_id"/><field name="vehicle_id"/><field name="warehouse_id"/><field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-success="state == 'posted'"/></tree>
+                        </field>
+                    </page>
+                    <page string="Day SOs" name="day_sos">
+                        <field name="sale_order_ids" readonly="1">
+                            <tree><field name="name"/><field name="warehouse_id"/><field name="date_order"/><field name="amount_total" sum="Total"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="True"/></tree>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_day_sos" type="object" class="oe_stat_button" icon="fa-shopping-cart">
+                    <field name="sale_order_count" widget="statinfo" string="Day SOs"/>
+                </button>
+                <button name="action_open_payments" type="object" class="oe_stat_button" icon="fa-money" string="Payments"
+                        groups="dist_van_sales.group_dist_cashier,dist_van_sales.group_dist_accountant,dist_van_sales.group_dist_auditor"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_dist_distributor_day_form_day_so" model="ir.ui.view">
+        <field name="name">dist.distributor.day.form.day.so</field>
+        <field name="model">dist.distributor.day</field>
+        <field name="inherit_id" ref="view_dist_distributor_day_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group invisible="not sale_order_id">
+                    <field name="sale_order_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_payment_form_dist_day_so" model="ir.ui.view">
+        <field name="name">account.payment.form.dist.day.so</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="view_account_payment_form_dist"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='dist_collection_ids']" position="after">
+                <field name="dist_original_sale_order_ids" widget="many2many_tags"
+                       invisible="dist_payment_kind != 'later_collection'"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

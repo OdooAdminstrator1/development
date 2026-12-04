@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RR-04e-r / RR-04e-w (Step 6, DEC-091, DEC-101): global rules narrowing Day SOs to allowed warehouses for
+     scoped roles; trivially true for unscoped users and for non-distribution sales orders. The has_group test
+     (equivalent: X-02a/b are False without a distribution role) keeps the rules evaluable while the registry
+     is still loading modules below this one (standard sale tests during an upgrade); recorded as E6-05. -->
+<odoo>
+    <record id="rule_sale_order_dist_read" model="ir.rule">
+        <field name="name">RR-04e-r Day Sales Order: allowed warehouses (read)</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.has_group('dist_van_sales.group_dist_read') or not user.dist_scoped_read else ['|', ('dist_is_day_so', '=', False), ('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_sale_order_dist_write" model="ir.rule">
+        <field name="name">RR-04e-w Day Sales Order: allowed warehouses (write)</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.has_group('dist_van_sales.group_dist_read') or not user.dist_scoped_write else ['|', ('dist_is_day_so', '=', False), ('warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_sale_order_line_dist_read" model="ir.rule">
+        <field name="name">RR-04e-r Day Sales Order line: allowed warehouses (read)</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.has_group('dist_van_sales.group_dist_read') or not user.dist_scoped_read else ['|', ('order_id.dist_is_day_so', '=', False), ('order_id.warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_sale_order_line_dist_write" model="ir.rule">
+        <field name="name">RR-04e-w Day Sales Order line: allowed warehouses (write)</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.has_group('dist_van_sales.group_dist_read') or not user.dist_scoped_write else ['|', ('order_id.dist_is_day_so', '=', False), ('order_id.warehouse_id', 'in', user.dist_allowed_warehouse_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

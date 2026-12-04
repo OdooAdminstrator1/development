@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W-06 corrections after close (FR-COR-01 … 05, FR-BD-06 "Corrections", DEC-115 D-16) -->
+<odoo>
+    <record id="view_dist_business_day_form_corrections" model="ir.ui.view">
+        <field name="name">dist.business.day.form.corrections</field>
+        <field name="model">dist.business.day</field>
+        <field name="inherit_id" ref="view_dist_business_day_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_record_correction" type="object" string="Record correction" invisible="state != 'closed'"
+                        groups="dist_van_sales.group_dist_supervisor,dist_van_sales.group_dist_keeper,dist_van_sales.group_dist_accountant"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_corrections" type="object" class="oe_stat_button" icon="fa-wrench" invisible="state != 'closed'">
+                    <field name="correction_count" widget="statinfo" string="Corrections"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_dist_business_day_corrections" model="ir.ui.view">
+        <field name="name">dist.business.day.corrections</field>
+        <field name="model">dist.business.day</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Corrections" create="false" edit="false" delete="false">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <field name="correction_count" invisible="1"/>
+                    <p invisible="correction_count">No corrections recorded for this Business Day.</p>
+                    <group string="Extra sales orders" invisible="not correction_sale_order_ids">
+                        <field name="correction_sale_order_ids" nolabel="1" colspan="2" readonly="1">
+                            <tree><field name="name"/><field name="dist_business_day_id"/><field name="warehouse_id"/><field name="amount_total"/><field name="state"/></tree>
+                        </field>
+                    </group>
+                    <group string="Credit notes and entries" invisible="not correction_account_move_ids">
+                        <field name="correction_account_move_ids" nolabel="1" colspan="2" readonly="1">
+                            <tree><field name="name"/><field name="move_type"/><field name="dist_business_day_id"/><field name="amount_total_signed"/><field name="state"/></tree>
+                        </field>
+                    </group>
+                    <group string="Transfers" invisible="not correction_picking_ids">
+                        <field name="correction_picking_ids" nolabel="1" colspan="2" readonly="1">
+                            <tree><field name="name"/><field name="dist_business_day_id"/><field name="location_id"/><field name="location_dest_id"/><field name="state"/></tree>
+                        </field>
+                    </group>
+                    <group string="Scraps" invisible="not correction_scrap_ids">
+                        <field name="correction_scrap_ids" nolabel="1" colspan="2" readonly="1">
+                            <tree><field name="name"/><field name="dist_business_day_id"/><field name="product_id"/><field name="scrap_qty"/><field name="state"/></tree>
+                        </field>
+                    </group>
+                    <group string="Count corrections" invisible="not correction_move_ids">
+                        <field name="correction_move_ids" nolabel="1" colspan="2" readonly="1">
+                            <tree><field name="reference"/><field name="product_id"/><field name="location_id"/><field name="location_dest_id"/><field name="quantity"/><field name="state"/></tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dist_correction_wizard_form" model="ir.ui.view">
+        <field name="name">dist.correction.wizard.form</field>
+        <field name="model">dist.correction.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Record correction">
+                <p>The closed Business Day and its records are not changed. The correction is recorded on the hosting Business Day.</p>
+                <group>
+                    <field name="correction_of_day_id"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="hosting_day_id" required="1" options="{'no_create': True}"/>
+                    <field name="correction_type" widget="radio" required="1"/>
+                </group>
+                <group>
+                    <field name="warehouse_id" options="{'no_create': True}"
+                           invisible="correction_type not in ('extra_so', 'transfer', 'scrap', 'warehouse_count')"
+                           required="correction_type in ('extra_so', 'transfer', 'scrap', 'warehouse_count')"/>
+                    <field name="location_id" options="{'no_create': True}"
+                           invisible="correction_type not in ('transfer', 'scrap', 'warehouse_count')"
+                           required="correction_type in ('transfer', 'scrap', 'warehouse_count')"/>
+                    <field name="location_dest_id" options="{'no_create': True}" invisible="correction_type != 'transfer'"
+                           required="correction_type == 'transfer'"/>
+                    <field name="product_id" options="{'no_create': True}" invisible="correction_type != 'scrap'"
+                           required="correction_type == 'scrap'"/>
+                    <field name="quantity" invisible="correction_type != 'scrap'"/>
+                    <field name="scrap_reason_ids" widget="many2many_tags" invisible="correction_type != 'scrap'"/>
+                    <field name="vehicle_id" options="{'no_create': True}" invisible="correction_type != 'van_count'"
+                           required="correction_type == 'van_count'"/>
+                    <field name="invoice_id" options="{'no_create': True}" invisible="correction_type != 'credit_note'"
+                           required="correction_type == 'credit_note'"/>
+                    <field name="journal_id" options="{'no_create': True}" invisible="correction_type != 'money'"
+                           required="correction_type == 'money'"/>
+                    <field name="reason" required="correction_type == 'money'"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Create" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Part 09: the correction links are shown read-only when set -->
+    <record id="view_picking_form_dist_correction" model="ir.ui.view">
+        <field name="name">stock.picking.form.dist.correction</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="dist_correction_of_day_id" invisible="not dist_correction_of_day_id"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_scrap_form_dist_correction" model="ir.ui.view">
+        <field name="name">stock.scrap.form.dist.correction</field>
+        <field name="model">stock.scrap</field>
+        <field name="inherit_id" ref="stock.stock_scrap_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="dist_business_day_id" invisible="not dist_correction_of_day_id"/>
+                <field name="dist_correction_of_day_id" invisible="not dist_correction_of_day_id"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_move_form_dist_correction" model="ir.ui.view">
+        <field name="name">account.move.form.dist.correction</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="dist_business_day_id" invisible="not dist_correction_of_day_id"/>
+                <field name="dist_correction_of_day_id" invisible="not dist_correction_of_day_id"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_order_form_dist_correction" model="ir.ui.view">
+        <field name="name">sale.order.form.dist.correction</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="dist_correction_of_day_id" invisible="not dist_correction_of_day_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- W-06 van count correction: the van count confirmation shows its Business Days -->
+    <record id="view_dist_van_count_wizard_form_correction" model="ir.ui.view">
+        <field name="name">dist.van.count.wizard.form.correction</field>
+        <field name="model">dist.van.count.wizard</field>
+        <field name="inherit_id" ref="view_dist_van_count_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vehicle_id']" position="after">
+                <field name="correction_of_day_id" invisible="not correction_of_day_id"/>
+                <field name="hosting_day_id" invisible="not correction_of_day_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- FR-SO-04 / DEC-115 D-13: distribution prices to fix (listed, never changed automatically) -->
+    <record id="view_dist_price_issue_tree" model="ir.ui.view">
+        <field name="name">product.pricelist.item.dist.price.issue</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <tree string="Distribution prices to fix" create="false">
+                <field name="pricelist_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="product_id"/>
+                <field name="compute_price"/>
+                <field name="fixed_price"/>
+                <field name="dist_price_issue"/>
+            </tree>
+        </field>
+    </record>
+</odoo>
