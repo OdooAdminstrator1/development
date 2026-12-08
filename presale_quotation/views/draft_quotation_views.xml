@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Draft Quotation: layout of sale.view_order_form without the statusbar,
+         since every record is a draft quotation. -->
+    <record id="draft_quotation_view_form" model="ir.ui.view">
+        <field name="name">draft.quotation.sale.order.form</field>
+        <field name="model">draft.quotation.sale.order</field>
+        <field name="arch" type="xml">
+            <form string="Draft Quotation">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group name="sale_header">
+                        <group name="partner_details">
+                            <field name="partner_id"
+                                   widget="res_partner_many2one"
+                                   context="{'res_partner_search_mode': 'customer', 'show_address': 1, 'show_vat': True}"
+                                   placeholder="Type to find a customer..."/>
+                            <field name="production_order_id"
+                                   options="{'no_create': True}"
+                                   placeholder="Production order of this customer"/>
+                        </group>
+                        <group name="order_details">
+                            <field name="validity_date"/>
+                            <field name="quotation_date"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Order Lines" name="order_lines">
+                            <field name="quotation_order_line" mode="tree,form">
+                                <tree string="Quotation Lines" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="x_product_id" options="{'no_open': True}"/>
+                                    <field name="name" optional="show"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="product_uom_category_id" column_invisible="True"/>
+                                    <field name="product_uom" column_invisible="True" groups="!uom.group_uom"/>
+                                    <field name="product_uom"
+                                           string="UoM"
+                                           groups="uom.group_uom"
+                                           options="{'no_open': True, 'no_create': True}"
+                                           optional="show"/>
+                                    <field name="price_unit"/>
+                                    <field name="tax_id"
+                                           widget="many2many_tags"
+                                           options="{'no_create': True}"
+                                           context="{'search_view_ref': 'account.account_tax_view_search'}"
+                                           optional="show"/>
+                                    <field name="discount" string="Disc.%" optional="show"/>
+                                    <field name="price_subtotal" string="Tax excl."/>
+                                    <field name="price_total" string="Tax incl." optional="hide"/>
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </tree>
+                                <form string="Quotation Line">
+                                    <group>
+                                        <group>
+                                            <field name="x_product_id"/>
+                                            <field name="product_uom_category_id" invisible="1"/>
+                                            <label for="product_uom_qty"/>
+                                            <div class="o_row" name="ordered_qty">
+                                                <field name="product_uom_qty"/>
+                                                <field name="product_uom" invisible="1" groups="!uom.group_uom"/>
+                                                <field name="product_uom"
+                                                       groups="uom.group_uom"
+                                                       options="{'no_open': True, 'no_create': True}"/>
+                                            </div>
+                                            <field name="price_unit"/>
+                                            <label for="discount"/>
+                                            <div name="discount">
+                                                <field name="discount" class="oe_inline"/> %
+                                            </div>
+                                        </group>
+                                        <group>
+                                            <field name="tax_id"
+                                                   widget="many2many_tags"
+                                                   options="{'no_create': True}"
+                                                   context="{'search_view_ref': 'account.account_tax_view_search'}"/>
+                                            <field name="price_subtotal"/>
+                                            <field name="price_tax"/>
+                                            <field name="price_total"/>
+                                            <field name="company_id" invisible="1"/>
+                                            <field name="currency_id" invisible="1"/>
+                                        </group>
+                                    </group>
+                                    <label for="name" string="Description"/>
+                                    <field name="name"/>
+                                </form>
+                            </field>
+                            <group name="note_group" col="6" class="mt-2 mt-md-0">
+                                <group colspan="4"/>
+                                <group class="oe_subtotal_footer" colspan="2" name="quotation_total">
+                                    <field name="amount_untaxed"/>
+                                    <field name="amount_tax"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="amount_total"/>
+                                    </div>
+                                    <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator"/>
+                                </group>
+                                <div class="clearfix"/>
+                            </group>
+                        </page>
+                        <page string="Other Info" name="other_information">
+                            <group>
+                                <group name="sales_person" string="Sales">
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="company_id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                                </group>
+                                <group name="sale_info" string="Invoicing">
+                                    <field name="fiscal_position_id" options="{'no_create': True}"/>
+                                </group>
+                            </group>
+                            <group name="notes" string="Terms and Conditions">
+                                <field name="note" nolabel="1" colspan="2" placeholder="Terms and conditions..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="draft_quotation_view_tree" model="ir.ui.view">
+        <field name="name">draft.quotation.sale.order.tree</field>
+        <field name="model">draft.quotation.sale.order</field>
+        <field name="arch" type="xml">
+            <tree string="Draft Quotations" sample="1">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="name" string="Number" readonly="1" decoration-bf="1"/>
+                <field name="quotation_date" widget="date" optional="show"/>
+                <field name="validity_date" optional="hide"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="production_order_id" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show" readonly="1"/>
+                <field name="amount_untaxed" sum="Total Tax Excluded" widget="monetary" optional="hide"/>
+                <field name="amount_tax" sum="Total Tax" widget="monetary" optional="hide"/>
+                <field name="amount_total" sum="Total Tax Included" widget="monetary" decoration-bf="1" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="draft_quotation_view_search" model="ir.ui.view">
+        <field name="name">draft.quotation.sale.order.search</field>
+        <field name="model">draft.quotation.sale.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Draft Quotations">
+                <field name="name" string="Quotation"
+                       filter_domain="['|', ('name', 'ilike', self), ('partner_id', 'child_of', self)]"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="user_id"/>
+                <field name="production_order_id"/>
+                <field name="quotation_order_line" string="Item"
+                       filter_domain="[('quotation_order_line.x_product_id', 'ilike', self)]"/>
+                <filter string="My Quotations" name="my_quotation" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Quotation Date" name="filter_quotation_date" date="quotation_date"/>
+                <filter string="Expired" name="expired"
+                        domain="[('validity_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Customer" name="group_customer" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Salesperson" name="group_salesperson" domain="[]" context="{'group_by': 'user_id'}"/>
+                    <filter string="Production Order" name="group_production_order" domain="[]"
+                            context="{'group_by': 'production_order_id'}"/>
+                    <filter string="Quotation Date" name="group_quotation_date" domain="[]"
+                            context="{'group_by': 'quotation_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_draft_quotation" model="ir.actions.act_window">
+        <field name="name">Draft Quotations</field>
+        <field name="res_model">draft.quotation.sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="draft_quotation_view_search"/>
+        <field name="context">{'search_default_my_quotation': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new draft quotation
+            </p>
+            <p>
+                Quote your items and their variants to a customer,
+                optionally linked to one of the customer's production orders.
+            </p>
+        </field>
+    </record>
+</odoo>

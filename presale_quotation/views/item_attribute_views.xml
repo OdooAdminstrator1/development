@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================== -->
+    <!-- x_item.attribute (mirrors product.attribute views)                 -->
+    <!-- ================================================================== -->
+
+    <record id="x_item_attribute_view_tree" model="ir.ui.view">
+        <field name="name">x_item.attribute.tree</field>
+        <field name="model">x_item.attribute</field>
+        <field name="arch" type="xml">
+            <tree string="Attributes">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="number_related_templates" string="Used on Items"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="x_item_attribute_view_form" model="ir.ui.view">
+        <field name="name">x_item.attribute.form</field>
+        <field name="model">x_item.attribute</field>
+        <field name="arch" type="xml">
+            <form string="Item Attribute">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" name="action_open_related_templates"
+                                type="object" icon="fa-bars"
+                                invisible="not number_related_templates">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="number_related_templates"/></span>
+                                <span class="o_stat_text">Related Items</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group name="main_fields">
+                        <group name="main_fields_left">
+                            <label for="name" string="Attribute Name"/>
+                            <field name="name" nolabel="1" placeholder="e.g. Color"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Attribute Values" name="attribute_values">
+                            <field name="value_ids" widget="one2many" nolabel="1">
+                                <tree string="Values" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="default_extra_price"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="x_item_attribute_view_search" model="ir.ui.view">
+        <field name="name">x_item.attribute.search</field>
+        <field name="model">x_item.attribute</field>
+        <field name="arch" type="xml">
+            <search string="Attributes">
+                <field name="name"/>
+                <field name="value_ids" string="Value"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_x_item_attribute" model="ir.actions.act_window">
+        <field name="name">Attributes</field>
+        <field name="res_model">x_item.attribute</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="x_item_attribute_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new attribute
+            </p><p>
+                Attributes (e.g. Color, Size) and their values are used to
+                generate the variants of an item template.
+            </p>
+        </field>
+    </record>
+
+    <!-- ================================================================== -->
+    <!-- x_item.template.attribute.value: per-item value configuration      -->
+    <!-- (opened from the "Configure" button of the template attribute     -->
+    <!-- lines, to set the variant extra prices)                            -->
+    <!-- ================================================================== -->
+
+    <record id="x_item_template_attribute_value_view_tree" model="ir.ui.view">
+        <field name="name">x_item.template.attribute.value.tree</field>
+        <field name="model">x_item.template.attribute.value</field>
+        <field name="arch" type="xml">
+            <tree string="Item Variant Values" create="0" delete="0" editable="bottom">
+                <field name="attribute_id" optional="hide" readonly="1"/>
+                <field name="name" readonly="1"/>
+                <field name="ptav_active" optional="hide" readonly="1"/>
+                <field name="price_extra" widget="monetary" options="{'field_digits': True}"/>
+                <field name="currency_id" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="x_item_template_attribute_value_view_form" model="ir.ui.view">
+        <field name="name">x_item.template.attribute.value.form</field>
+        <field name="model">x_item.template.attribute.value</field>
+        <field name="arch" type="xml">
+            <form string="Item Variant Value" create="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="ptav_active" readonly="1" invisible="ptav_active"/>
+                        <field name="template_id" readonly="1"/>
+                        <field name="attribute_id" readonly="1"/>
+                        <field name="name" readonly="1"/>
+                        <field name="price_extra" widget="monetary" options="{'field_digits': True}"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="x_item_template_attribute_value_view_search" model="ir.ui.view">
+        <field name="name">x_item.template.attribute.value.search</field>
+        <field name="model">x_item.template.attribute.value</field>
+        <field name="arch" type="xml">
+            <search string="Item Variant Values">
+                <field name="name"/>
+                <field name="attribute_id"/>
+                <filter string="Active" name="active" domain="[('ptav_active', '=', True)]"/>
+                <filter string="Inactive" name="inactive" domain="[('ptav_active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+</odoo>

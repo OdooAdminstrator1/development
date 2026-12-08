@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Multi-company record rules, same domains as product.template / mrp.bom.
+         x_item.variant needs no rule of its own: rules of an `_inherits` parent
+         (x_item.template) are applied to the child model automatically. -->
+    <data noupdate="1">
+        <record id="x_item_template_comp_rule" model="ir.rule">
+            <field name="name">Item Template multi-company</field>
+            <field name="model_id" ref="model_x_item_template"/>
+            <field name="domain_force">['|', ('company_id', 'parent_of', company_ids), ('company_id', '=', False)]</field>
+        </record>
+        <record id="x_item_bom_comp_rule" model="ir.rule">
+            <field name="name">Item BoM multi-company</field>
+            <field name="model_id" ref="model_x_item_bom"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+        <record id="x_item_bom_line_comp_rule" model="ir.rule">
+            <field name="name">Item BoM Line multi-company</field>
+            <field name="model_id" ref="model_x_item_bom_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+        <!-- Same domains as sale.order / sale.order.line (company is required). -->
+        <record id="draft_quotation_comp_rule" model="ir.rule">
+            <field name="name">Draft Quotation multi-company</field>
+            <field name="model_id" ref="model_draft_quotation_sale_order"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="draft_quotation_line_comp_rule" model="ir.rule">
+            <field name="name">Draft Quotation Line multi-company</field>
+            <field name="model_id" ref="model_draft_quotation_sale_order_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>
