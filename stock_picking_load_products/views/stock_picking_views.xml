@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_load_products" model="ir.ui.view">
+        <field name="name">stock.picking.form.load.products</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <!-- Wrap the visible Source Location field so the button sits beside it. -->
+            <xpath expr="//field[@name='location_id'][@groups='stock.group_stock_multi_locations']" position="before">
+                <label for="location_id"
+                       groups="stock.group_stock_multi_locations"
+                       invisible="picking_type_code == 'incoming'"/>
+                <div name="load_products_location" class="o_load_products_location"
+                     groups="stock.group_stock_multi_locations"
+                     invisible="picking_type_code == 'incoming'"/>
+            </xpath>
+            <xpath expr="//div[@name='load_products_location']" position="inside">
+                <xpath expr="//field[@name='location_id'][@groups='stock.group_stock_multi_locations']" position="move"/>
+                <field name="load_products_trigger" invisible="1"/>
+                <!-- The widget itself hides the button once the transfer is saved. -->
+                <widget name="load_products_button" invisible="picking_type_code != 'internal'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="stock_picking_load_products.LoadProductsButton">
+        <button t-if="isVisible"
+                type="button"
+                class="btn btn-secondary btn-sm text-nowrap"
+                t-att-disabled="isDisabled"
+                t-on-click="onClick">
+            <i class="fa fa-download me-1"/>Load Products
+        </button>
+    </t>
+</templates>
