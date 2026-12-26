@@ -16,6 +16,7 @@ class StockPicking(models.Model):
         if not self.load_products_trigger:
             return
         self.load_products_trigger = False
+        
 
         # The button is only offered on new internal transfers.
         if self._origin or self.picking_type_code != 'internal':
