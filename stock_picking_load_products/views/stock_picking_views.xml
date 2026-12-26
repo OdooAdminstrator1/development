@@ -20,6 +20,14 @@
                 <!-- The widget itself hides the button once the transfer is saved. -->
                 <widget name="load_products_button" invisible="picking_type_code != 'internal'"/>
             </xpath>
+            <!-- Internal transfers only offer locations of type "Internal Location".
+                 A view domain replaces the default one, so the company rule is repeated. -->
+            <xpath expr="//field[@name='location_id'][@groups='stock.group_stock_multi_locations']" position="attributes">
+                <attribute name="domain">['|', ('company_id', '=', False), ('company_id', '=', company_id)] + ([('usage', '=', 'internal')] if picking_type_code == 'internal' else [])</attribute>
+            </xpath>
+            <xpath expr="//field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']" position="attributes">
+                <attribute name="domain">['|', ('company_id', '=', False), ('company_id', '=', company_id)] + ([('usage', '=', 'internal')] if picking_type_code == 'internal' else [])</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>
