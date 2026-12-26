@@ -1,6 +1,6 @@
 {
     'name': 'Internal Transfer: Load Products from Source Location',
-    'version': '17.0.1.1.0',
+    'version': '17.0.1.0.0',
     'category': 'Inventory/Inventory',
     'summary': 'Fill a new internal transfer with all products on hand in the source location',
     'description': """
