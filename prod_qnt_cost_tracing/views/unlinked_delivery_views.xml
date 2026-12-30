@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_unlinked_delivery_tree" model="ir.ui.view">
+        <field name="name">unlinked.delivery.tree</field>
+        <field name="model">unlinked.delivery</field>
+        <field name="arch" type="xml">
+            <tree string="Unlinked Deliveries"
+                  create="false"
+                  delete="false"
+                  edit="false">
+
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="origin"/>
+                <field name="scheduled_date"/>
+                <field name="date_done"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-success="state == 'done'"/>
+
+                <button name="action_open_delivery"
+                        type="object"
+                        string="Open Delivery"
+                        icon="fa-external-link"
+                        class="btn-link"/>
+
+            </tree>
+        </field>
+    </record>
+
+
+    <!-- Form View -->
+    <record id="view_unlinked_delivery_form" model="ir.ui.view">
+        <field name="name">unlinked.delivery.form</field>
+        <field name="model">unlinked.delivery</field>
+        <field name="arch" type="xml">
+            <form string="Unlinked Delivery" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="partner_id"/>
+                        <field name="origin"/>
+                        <field name="scheduled_date"/>
+                        <field name="date_done"/>
+                        <field name="state"/>
+                    </group>
+
+                    <footer>
+                        <button name="action_open_delivery"
+                                type="object"
+                                string="Open Original Delivery"
+                                class="btn-primary"/>
+
+                        <button string="Close"
+                                special="cancel"
+                                class="btn-secondary"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- Search View -->
+    <record id="view_unlinked_delivery_search" model="ir.ui.view">
+        <field name="name">unlinked.delivery.search</field>
+        <field name="model">unlinked.delivery</field>
+        <field name="arch" type="xml">
+            <search string="Search Unlinked Deliveries">
+
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="origin"/>
+
+                <filter name="group_customer"
+                        string="Customer"
+                        context="{'group_by': 'partner_id'}"/>
+
+                <filter name="group_date"
+                        string="Completion Date"
+                        context="{'group_by': 'date_done'}"/>
+
+            </search>
+        </field>
+    </record>
+
+
+    <!-- Window Action -->
+    <record id="action_unlinked_deliveries" model="ir.actions.act_window">
+        <field name="name">Unlinked Deliveries</field>
+        <field name="res_model">unlinked.delivery</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id"
+               ref="view_unlinked_delivery_search"/>
+    </record>
+
+
+    <!-- Menu -->
+    <menuitem id="menu_unlinked_deliveries"
+              name="Deliveries without SOs - Stock Out"
+              parent="menu_clearance_acc_analysis_stockin"
+              action="action_unlinked_deliveries"
+              sequence="390"
+              groups="stock.group_stock_user"/>
+
+</odoo>

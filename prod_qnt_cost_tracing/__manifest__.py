@@ -20,6 +20,7 @@
         'views/clearance_manual_stockin.xml',
         'views/clearance_manual_stockout.xml',
         'views/clearance_manual_journal_stockin.xml',
+        'views/unlinked_delivery_views.xml',
 
     ],
     'images': ['static/description/icon.png'],
