@@ -71,6 +71,7 @@ class UnlinkedDelivery(models.Model):
                 WHERE
                     spt.code = 'outgoing'
                     AND sp.state = 'done'
+                    AND sp.origin is null
 
                     AND NOT EXISTS (
                         SELECT 1
